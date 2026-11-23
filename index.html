@@ -2,9 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Absensi Pramuka 58 • Rebloom Style</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -17,7 +19,7 @@
 <body class="min-h-screen pb-32">
 
   <!-- Header / Navbar -->
-  <header class="bg-[#eaf1ec] border-b border-[#d8e4dc] sticky top-0 z-30 shadow-xs backdrop-blur-md bg-opacity-90">
+  <header class="bg-[#eaf1ec]/90 border-b border-[#d8e4dc] sticky top-0 z-30 shadow-xs backdrop-blur-md">
     <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-full bg-[#2c3e35] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
@@ -28,7 +30,7 @@
           <p class="text-[11px] text-[#556b5f] font-medium" id="statusKoneksi">Menghubungkan ke Database...</p>
         </div>
       </div>
-      <button id="btnRefresh" class="text-xs bg-[#2c3e35] hover:bg-[#1a2620] text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm transition active:scale-95">
+      <button id="btnRefresh" type="button" class="text-xs bg-[#2c3e35] hover:bg-[#1a2620] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm transition active:scale-95">
         ↻ Refresh DB
       </button>
     </div>
@@ -58,17 +60,17 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-[#4a5f53] mb-1.5">Bulan</label>
+          <label for="selectBulan" class="block text-xs font-bold text-[#4a5f53] mb-1.5">Bulan</label>
           <select id="selectBulan" class="w-full border border-[#d8e4dc] rounded-2xl px-4 py-2.5 text-sm bg-[#f9fbf9] text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35] transition"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[#4a5f53] mb-1.5">Minggu ke-</label>
+          <label for="selectMinggu" class="block text-xs font-bold text-[#4a5f53] mb-1.5">Minggu ke-</label>
           <select id="selectMinggu" class="w-full border border-[#d8e4dc] rounded-2xl px-4 py-2.5 text-sm bg-[#f9fbf9] text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35] transition"></select>
         </div>
       </div>
       <div class="flex items-center justify-between pt-3 border-t border-[#f0f4f1] text-xs">
         <span class="text-[#556b5f] font-medium" id="infoPesertaAktif">Memuat peserta...</span>
-        <button id="btnSetHadir" class="text-[#2c3e35] font-bold hover:underline bg-[#eaf1ec] px-3 py-1.5 rounded-xl transition">
+        <button id="btnSetHadir" type="button" class="text-[#2c3e35] font-bold hover:underline bg-[#eaf1ec] px-3 py-1.5 rounded-xl transition active:scale-95">
           ✓ Set Semua Hadir (H)
         </button>
       </div>
@@ -85,8 +87,8 @@
       <div class="bg-[#f9fbf9] p-4 rounded-2xl border border-[#d8e4dc] space-y-2.5">
         <span class="text-xs font-extrabold text-[#2c3e35] block">+ Tambah Anggota Baru</span>
         <div class="flex gap-2">
-          <input type="text" id="inputNamaBaru" placeholder="Nama Lengkap Anggota" class="flex-1 border border-[#d8e4dc] rounded-xl px-3.5 py-2 text-xs bg-white text-[#2c3e35] font-medium focus:outline-none focus:border-[#2c3e35]" />
-          <select id="inputKelasBaru" class="w-28 border border-[#d8e4dc] rounded-xl px-2 py-2 text-xs bg-white text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35]">
+          <input type="text" id="inputNamaBaru" placeholder="Nama Lengkap Anggota" autocomplete="off" class="flex-1 min-w-0 border border-[#d8e4dc] rounded-xl px-3.5 py-2 text-xs bg-white text-[#2c3e35] font-medium focus:outline-none focus:border-[#2c3e35]" />
+          <select id="inputKelasBaru" aria-label="Pilih Kelas" class="w-24 sm:w-28 border border-[#d8e4dc] rounded-xl px-2 py-2 text-xs bg-white text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35]">
             <option value="X-A">X-A</option><option value="X-B">X-B</option><option value="X-C">X-C</option>
             <option value="X-D">X-D</option><option value="X-E">X-E</option><option value="X-F">X-F</option>
             <option value="X-G">X-G</option><option value="X-H">X-H</option><option value="X-I">X-I</option>
@@ -97,13 +99,21 @@
             <option value="XII-D">XII-D</option><option value="XII-E">XII-E</option><option value="XII-F">XII-F</option>
             <option value="XII-G">XII-G</option><option value="XII-H">XII-H</option>
           </select>
-          <button id="btnTambahPeserta" class="bg-[#2c3e35] hover:bg-[#1a2620] text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition active:scale-95 shadow-xs">
+          <button id="btnTambahPeserta" type="button" class="bg-[#2c3e35] hover:bg-[#1a2620] text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 transition active:scale-95 shadow-xs">
             Tambah
           </button>
         </div>
         <div id="warningDouble" class="hidden text-[11px] text-amber-900 font-bold bg-amber-50 p-2.5 rounded-xl border border-amber-200">
           ⚠️ Peringatan: Nama ini sudah terdaftar di database!
         </div>
+      </div>
+
+      <!-- Filter Pencarian Cepat -->
+      <div class="relative">
+        <input type="search" id="inputCariPeserta" placeholder="Cari nama atau kelas anggota..." class="w-full border border-[#d8e4dc] rounded-2xl pl-9 pr-4 py-2.5 text-xs bg-[#f9fbf9] text-[#2c3e35] font-medium focus:outline-none focus:border-[#2c3e35] focus:bg-white transition" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#708a7b] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
       </div>
 
       <!-- List Data Peserta -->
@@ -119,16 +129,18 @@
         Target Simpan: <strong id="labelTargetKirim" class="text-[#2c3e35] font-bold">-</strong>
         <div class="text-[11px] font-semibold text-emerald-700 mt-0.5" id="labelStatusBawah">Periksa status lalu kirim</div>
       </div>
-      <button id="btnKirim"
-        class="bg-[#2c3e35] hover:bg-[#1a2620] active:scale-95 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition shrink-0 flex items-center gap-2">
-        <span>Kirim ke Sheets</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      <button id="btnKirim" type="button"
+        class="bg-[#2c3e35] hover:bg-[#1a2620] disabled:opacity-60 active:scale-95 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition shrink-0 flex items-center gap-2">
+        <span id="btnKirimText">Kirim ke Sheets</span>
+        <svg id="btnKirimIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
       </button>
     </div>
   </div>
 
   <!-- Toast Notifikasi -->
-  <div id="toast" class="fixed top-20 inset-x-4 max-w-sm mx-auto bg-[#2c3e35] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden z-50 text-center border border-[#4a5f53]"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed top-20 inset-x-4 max-w-sm mx-auto bg-[#2c3e35] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden z-50 text-center border border-[#4a5f53]"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxhjY1354QgTmLQNZ21k8S2Za3tJ7xBdbSReiAYX4NWF0BpNGnB7Qhki9J5R4jDnYgVEg/exec';
@@ -136,51 +148,90 @@
     const CACHE_DB_KEY = 'pramuka58_db_manual_v6';
     const CACHE_TTL = 5 * 60 * 1000;
     const REQUEST_TIMEOUT = 15000;
-    const STATUS_CODES = new Set(['H', 'S', 'I', 'A']);
+
+    const STATUS_STYLES = {
+      H: 'bg-[#00c853] text-white',
+      S: 'bg-[#00bcd4] text-white',
+      I: 'bg-[#ffd600] text-[#1a2620]',
+      A: 'bg-[#ff1744] text-white'
+    };
+    const INACTIVE_BTN_STYLE = 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]';
     const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
     let rawJadwal = [];
     let rawPeserta = [];
     let absensiData = [];
+    let searchQuery = '';
     let isUserManualOverride = false;
     let isLoading = false;
     let isSubmitting = false;
+    let hasUnsavedChanges = false;
     const els = {};
 
     window.addEventListener('DOMContentLoaded', () => {
       [
         'statusKoneksi', 'selectBulan', 'selectMinggu', 'badgeAutoDetect',
         'infoPesertaAktif', 'labelTargetKirim', 'totalPesertaLabel',
-        'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'warningDouble',
-        'btnRefresh', 'btnSetHadir', 'btnTambahPeserta', 'btnKirim',
-        'labelStatusBawah', 'toast'
+        'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'inputCariPeserta',
+        'warningDouble', 'btnRefresh', 'btnSetHadir', 'btnTambahPeserta',
+        'btnKirim', 'btnKirimText', 'btnKirimIcon', 'labelStatusBawah', 'toast'
       ].forEach(id => { els[id] = document.getElementById(id); });
 
       els.btnRefresh.addEventListener('click', () => muatDataAwal(true));
       els.btnSetHadir.addEventListener('click', () => setSemuaStatus('H'));
       els.btnTambahPeserta.addEventListener('click', tambahPesertaBaru);
       els.btnKirim.addEventListener('click', kirimKeSpreadsheet);
-      els.inputNamaBaru.addEventListener('input', event => cekNamaDouble(event.target.value));
-      els.listAbsensi.addEventListener('click', event => {
-        const button = event.target.closest('[data-index][data-status]');
-        if (!button) return;
-        ubahStatus(Number(button.dataset.index), button.dataset.status);
+
+      els.inputNamaBaru.addEventListener('input', e => cekNamaDouble(e.target.value));
+      els.inputNamaBaru.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          tambahPesertaBaru();
+        }
+      });
+
+      els.inputCariPeserta.addEventListener('input', e => {
+        searchQuery = normalizeText(e.target.value);
+        renderList();
+      });
+
+      els.listAbsensi.addEventListener('click', e => {
+        const statusBtn = e.target.closest('[data-action="status"]');
+        if (statusBtn) {
+          ubahStatus(Number(statusBtn.dataset.index), statusBtn.dataset.status);
+          return;
+        }
+        const removeBtn = e.target.closest('[data-action="remove-new"]');
+        if (removeBtn) {
+          hapusPesertaBaru(Number(removeBtn.dataset.index));
+        }
+      });
+
+      els.selectBulan.addEventListener('change', () => {
+        setManualMode();
+        updateDropdownMinggu();
+      });
+
+      els.selectMinggu.addEventListener('change', () => {
+        setManualMode();
+        buildListAbsensi();
+      });
+
+      window.addEventListener('beforeunload', e => {
+        if (hasUnsavedChanges && !isSubmitting) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
       });
 
       muatDataAwal(false);
-      els.selectBulan.addEventListener('change', () => {
-        isUserManualOverride = true;
-        els.badgeAutoDetect.textContent = '🛠️ Manual Selection';
-        els.badgeAutoDetect.className = 'text-[10px] bg-[#e2ece5] text-[#2c3e35] font-bold px-3 py-1 rounded-full';
-        updateDropdownMinggu();
-      });
-      els.selectMinggu.addEventListener('change', () => {
-        isUserManualOverride = true;
-        els.badgeAutoDetect.textContent = '🛠️ Manual Selection';
-        els.badgeAutoDetect.className = 'text-[10px] bg-[#e2ece5] text-[#2c3e35] font-bold px-3 py-1 rounded-full';
-        buildListAbsensi();
-      });
     });
+
+    function setManualMode() {
+      isUserManualOverride = true;
+      els.badgeAutoDetect.textContent = '🛠️ Manual Selection';
+      els.badgeAutoDetect.className = 'text-[10px] bg-[#e2ece5] text-[#2c3e35] font-bold px-3 py-1 rounded-full';
+    }
 
     function showToast(msg, duration = 3500) {
       els.toast.textContent = msg;
@@ -191,16 +242,17 @@
 
     async function muatDataAwal(forceRefresh = false) {
       if (isLoading) return;
-      isLoading = true;
-      const statusEl = els.statusKoneksi;
       const cached = bacaCache();
 
       if (cached && !forceRefresh) {
-        terapkanDataKeUI(cached.data, 'Cache');
-        statusEl.textContent += cached.stale ? ' • memperbarui...' : '';
+        terapkanDataKeUI(cached.data, cached.stale ? 'Cache • menyinkronkan...' : 'Cache');
+        if (!cached.stale) return; // Hemat request jika cache masih fresh (< 5 menit)
       } else {
-        statusEl.textContent = 'Menyinkronkan ke Sheets...';
+        els.statusKoneksi.textContent = 'Menyinkronkan ke Sheets...';
       }
+
+      isLoading = true;
+      els.btnRefresh.disabled = true;
 
       try {
         const res = await fetchWithTimeout(`${API_URL}?token=${encodeURIComponent(API_TOKEN)}`);
@@ -212,10 +264,15 @@
         terapkanDataKeUI(data, 'Live Sync');
         if (forceRefresh) showToast('Database berhasil diperbarui!');
       } catch (err) {
-        if (!cached) statusEl.textContent = 'Gagal terhubung ke Spreadsheet';
+        if (!cached) {
+          els.statusKoneksi.textContent = 'Gagal terhubung ke Spreadsheet';
+        } else {
+          els.statusKoneksi.textContent = `Terhubung: ${cached.data.sheetName || 'Database'} (Offline Cache)`;
+        }
         showToast('Error DB: ' + err.message, 5000);
       } finally {
         isLoading = false;
+        els.btnRefresh.disabled = false;
       }
     }
 
@@ -244,17 +301,14 @@
     function autoDetectJadwal(bulanUnik) {
       const now = new Date();
       const bulanIniNama = MONTH_NAMES[now.getMonth()];
-
       if (bulanUnik.includes(bulanIniNama)) {
         els.selectBulan.value = bulanIniNama;
       }
 
       updateDropdownMinggu();
 
-      const tanggalHariIni = now.getDate();
-      const perkiraanMinggu = Math.min(Math.ceil(tanggalHariIni / 7), 4);
+      const perkiraanMinggu = Math.min(Math.ceil(now.getDate() / 7), 4);
       const selectMinggu = els.selectMinggu;
-      
       for (let i = 0; i < selectMinggu.options.length; i++) {
         if (Number(selectMinggu.options[i].value) === perkiraanMinggu) {
           selectMinggu.selectedIndex = i;
@@ -279,13 +333,13 @@
     }
 
     function cekNamaDouble(val) {
-      const query = normalizeName(val);
+      const query = normalizeText(val);
       if (!query) {
         els.warningDouble.classList.add('hidden');
         return;
       }
-      const isExist = rawPeserta.some(p => normalizeName(p.nama) === query)
-        || absensiData.some(p => normalizeName(p.nama) === query);
+      const isExist = rawPeserta.some(p => normalizeText(p.nama) === query)
+        || absensiData.some(p => normalizeText(p.nama) === query);
       els.warningDouble.classList.toggle('hidden', !isExist);
     }
 
@@ -305,7 +359,7 @@
       const dbAktif = rawPeserta.filter(p => !Array.isArray(p.purnaCols) || !p.purnaCols.includes(colIndex));
       els.infoPesertaAktif.textContent = `Total peserta aktif: ${dbAktif.length}`;
 
-      const existingMap = new Map(absensiData.map(item => [item.rowIndex ?? `new:${normalizeName(item.nama)}`, item.status]));
+      const existingMap = new Map(absensiData.map(item => [item.rowIndex ?? `new:${normalizeText(item.nama)}`, item.status]));
 
       absensiData = dbAktif.map(p => ({
         rowIndex: p.rowIndex,
@@ -319,94 +373,140 @@
       renderList();
     }
 
+    function updateSummaryBar() {
+      const total = absensiData.length;
+      els.totalPesertaLabel.textContent = `${total} peserta`;
+
+      if (total === 0) {
+        els.labelStatusBawah.textContent = 'Belum ada peserta';
+        return;
+      }
+
+      const summary = { H: 0, S: 0, I: 0, A: 0 };
+      for (const item of absensiData) {
+        if (summary[item.status] !== undefined) summary[item.status]++;
+      }
+      els.labelStatusBawah.textContent = `Hadir ${summary.H} • Sakit ${summary.S} • Izin ${summary.I} • Alpa ${summary.A}`;
+    }
+
     function renderList() {
       const container = els.listAbsensi;
-      els.totalPesertaLabel.textContent = `${absensiData.length} peserta`;
-      const summary = absensiData.reduce((acc, item) => {
-        acc[item.status] = (acc[item.status] || 0) + 1;
-        return acc;
-      }, {});
-      els.labelStatusBawah.textContent = absensiData.length
-        ? `Hadir ${summary.H || 0} • Sakit ${summary.S || 0} • Izin ${summary.I || 0} • Alpa ${summary.A || 0}`
-        : 'Belum ada peserta';
+      updateSummaryBar();
 
       if (absensiData.length === 0) {
         container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-6 font-medium">Belum ada data peserta.</p>`;
         return;
       }
 
-      container.innerHTML = absensiData.map((item, idx) => {
-        const st = item.status;
-        const btnClass = (kode, activeColor) =>
-          st === kode ? `${activeColor} font-bold shadow-xs scale-105` : `bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]`;
+      const filtered = absensiData
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!searchQuery) return true;
+          return normalizeText(item.nama).includes(searchQuery) || normalizeText(item.kelas).includes(searchQuery);
+        });
 
-        const badgeBaru = item.isNew ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold ml-1.5">Baru</span>` : '';
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-6 font-medium">Tidak ada peserta yang cocok dengan pencarian.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }, visualIdx) => {
+        const st = item.status;
+        const badgeBaru = item.isNew
+          ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold ml-1.5 shrink-0">Baru</span>
+             <button type="button" data-action="remove-new" data-index="${idx}" title="Hapus peserta baru" aria-label="Hapus ${escapeHTML(item.nama)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-md font-bold ml-1">✕</button>`
+          : '';
+
+        const buttonsHTML = ['H', 'S', 'I', 'A'].map(kode => {
+          const isActive = st === kode;
+          const cls = isActive ? `${STATUS_STYLES[kode]} font-bold shadow-xs scale-105` : INACTIVE_BTN_STYLE;
+          return `<button type="button" data-action="status" data-index="${idx}" data-status="${kode}" aria-pressed="${isActive}" class="w-8 h-8 rounded-xl text-xs transition font-bold ${cls}">${kode}</button>`;
+        }).join('');
 
         return `
-          <div class="py-3 flex items-center justify-between gap-3 transition">
+          <div data-row-index="${idx}" class="py-3 flex items-center justify-between gap-3 transition">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1">
-                <span class="text-xs font-mono text-[#708a7b] mr-1">${idx + 1}.</span>
+                <span class="text-xs font-mono text-[#708a7b] mr-1">${visualIdx + 1}.</span>
                 <p class="text-xs sm:text-sm font-bold text-[#2c3e35] truncate">${escapeHTML(item.nama)}</p>
                 ${badgeBaru}
               </div>
               <p class="text-[11px] text-[#556b5f] pl-5 font-medium">${escapeHTML(item.kelas)}</p>
             </div>
-
-            <div class="flex gap-1.5 shrink-0">
-              <button data-index="${idx}" data-status="H" class="w-8 h-8 rounded-xl text-xs transition font-bold ${btnClass('H', 'bg-[#00c853] text-white')}">H</button>
-              <button data-index="${idx}" data-status="S" class="w-8 h-8 rounded-xl text-xs transition font-bold ${btnClass('S', 'bg-[#00bcd4] text-white')}">S</button>
-              <button data-index="${idx}" data-status="I" class="w-8 h-8 rounded-xl text-xs transition font-bold ${btnClass('I', 'bg-[#ffd600] text-[#1a2620]')}">I</button>
-              <button data-index="${idx}" data-status="A" class="w-8 h-8 rounded-xl text-xs transition font-bold ${btnClass('A', 'bg-[#ff1744] text-white')}">A</button>
-            </div>
+            <div class="flex gap-1.5 shrink-0">${buttonsHTML}</div>
           </div>
         `;
       }).join('');
     }
 
     function ubahStatus(idx, kode) {
-      if (!Number.isInteger(idx) || !absensiData[idx] || !STATUS_CODES.has(kode)) return;
+      if (!Number.isInteger(idx) || !absensiData[idx] || !STATUS_STYLES[kode]) return;
+      if (absensiData[idx].status === kode) return;
+
       absensiData[idx].status = kode;
-      renderList();
+      hasUnsavedChanges = true;
+
+      // Update hanya baris terkait tanpa re-render seluruh daftar
+      const rowEl = els.listAbsensi.querySelector(`[data-row-index="${idx}"]`);
+      if (rowEl) {
+        rowEl.querySelectorAll('[data-action="status"]').forEach(btn => {
+          const btnKode = btn.dataset.status;
+          const isActive = btnKode === kode;
+          btn.setAttribute('aria-pressed', String(isActive));
+          btn.className = `w-8 h-8 rounded-xl text-xs transition font-bold ${isActive ? `${STATUS_STYLES[btnKode]} font-bold shadow-xs scale-105` : INACTIVE_BTN_STYLE}`;
+        });
+      }
+      updateSummaryBar();
     }
 
     function setSemuaStatus(kode) {
-      if (!STATUS_CODES.has(kode)) return;
-      absensiData.forEach(item => item.status = kode);
+      if (!STATUS_STYLES[kode]) return;
+      absensiData.forEach(item => { item.status = kode; });
+      hasUnsavedChanges = true;
       renderList();
       showToast(`Semua status diubah menjadi ${kode}`);
     }
 
     function tambahPesertaBaru() {
-      const namaInput = els.inputNamaBaru;
-      const kelasInput = els.inputKelasBaru;
-      const nama = namaInput.value.trim();
-      const kelas = kelasInput.value;
+      const nama = sanitizeSheetText(els.inputNamaBaru.value);
+      const kelas = els.inputKelasBaru.value;
 
       if (!nama) {
         showToast('Masukkan nama peserta terlebih dahulu!');
+        els.inputNamaBaru.focus();
         return;
       }
 
-      const normalizedName = normalizeName(nama);
-      const isDouble = rawPeserta.some(p => normalizeName(p.nama) === normalizedName)
-        || absensiData.some(p => normalizeName(p.nama) === normalizedName);
-      if (isDouble) {
-        if (!confirm(`Nama "${nama}" sudah ada di daftar. Tetap ingin menambahkan?`)) return;
+      const normalizedName = normalizeText(nama);
+      const isDouble = rawPeserta.some(p => normalizeText(p.nama) === normalizedName)
+        || absensiData.some(p => normalizeText(p.nama) === normalizedName);
+
+      if (isDouble && !confirm(`Nama "${nama}" sudah ada di daftar. Tetap ingin menambahkan?`)) {
+        return;
       }
 
       absensiData.push({
         rowIndex: null,
-        nama: nama,
-        kelas: kelas,
+        nama,
+        kelas,
         status: 'H',
         isNew: true
       });
 
-      namaInput.value = '';
+      hasUnsavedChanges = true;
+      els.inputNamaBaru.value = '';
       els.warningDouble.classList.add('hidden');
       renderList();
       showToast(`Berhasil menambahkan ${nama}.`);
+    }
+
+    function hapusPesertaBaru(idx) {
+      const target = absensiData[idx];
+      if (!target || !target.isNew) return;
+      absensiData.splice(idx, 1);
+      cekNamaDouble(els.inputNamaBaru.value);
+      renderList();
+      showToast(`Peserta baru "${target.nama}" dibatalkan.`);
     }
 
     async function kirimKeSpreadsheet() {
@@ -426,24 +526,22 @@
         }
       });
 
-      const absensiExisting = Array.from(uniqueExisting.values());
-
       const pesertaBaru = absensiData
         .filter(r => r.isNew && r.nama.trim() !== '')
-        .map(r => ({ nama: r.nama.trim(), kelas: r.kelas, status: r.status }));
+        .map(r => ({ nama: sanitizeSheetText(r.nama), kelas: r.kelas, status: r.status }));
 
       const payload = {
         token: API_TOKEN,
-        bulan: bulan,
-        minggu: minggu,
-        absensi: absensiExisting,
-        pesertaBaru: pesertaBaru
+        bulan,
+        minggu,
+        absensi: Array.from(uniqueExisting.values()),
+        pesertaBaru
       };
 
-      const btn = els.btnKirim;
       isSubmitting = true;
-      btn.disabled = true;
-      btn.textContent = 'Mengirim...';
+      els.btnKirim.disabled = true;
+      els.btnKirimText.textContent = 'Mengirim...';
+      els.btnKirimIcon.classList.add('hidden');
       els.labelStatusBawah.textContent = 'Menyimpan data...';
 
       try {
@@ -455,7 +553,9 @@
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
+
         if (result.status === 'success') {
+          hasUnsavedChanges = false;
           absensiData = absensiData.filter(item => !item.isNew);
           showToast(result.message, 5000);
           await muatDataAwal(true);
@@ -466,9 +566,10 @@
         showToast('Gagal kirim: ' + err.message, 5000);
       } finally {
         isSubmitting = false;
-        btn.disabled = false;
-        btn.innerHTML = `<span>Kirim ke Sheets</span><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
-        renderList();
+        els.btnKirim.disabled = false;
+        els.btnKirimText.textContent = 'Kirim ke Sheets';
+        els.btnKirimIcon.classList.remove('hidden');
+        updateSummaryBar();
       }
     }
 
@@ -506,8 +607,12 @@
       }
     }
 
-    function normalizeName(value) {
-      return String(value || '').trim().toLocaleLowerCase();
+    function normalizeText(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+    }
+
+    function sanitizeSheetText(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').replace(/^[=+\-@]+/, '');
     }
 
     function escapeHTML(value) {
