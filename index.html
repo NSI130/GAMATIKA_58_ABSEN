@@ -126,17 +126,34 @@
       </button>
     </section>
 
-    <!-- Step 2: List Peserta & Input Anggota Baru -->
+    <!-- Step 2: List Peserta, Tambah & Hapus Anggota -->
     <section class="bg-white p-5 rounded-3xl shadow-sm border border-[#e2ece5] space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#708a7b]">2. Daftar Hadir Anggota</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-extrabold bg-[#eaf1ec] text-[#2c3e35] px-3 py-1 rounded-full" id="totalPesertaLabel">0 peserta</span>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#708a7b]">2. Daftar Hadir Anggota</h3>
+          <span class="text-xs font-extrabold bg-[#eaf1ec] text-[#2c3e35] px-2.5 py-0.5 rounded-full" id="totalPesertaLabel">0 peserta</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnToggleHapus" type="button" aria-pressed="false"
+            class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span id="btnToggleHapusText">Hapus</span>
+          </button>
           <button id="btnToggleTambah" type="button" aria-expanded="false"
             class="text-xs font-bold bg-[#2c3e35] hover:bg-[#1a2620] text-white px-3 py-1.5 rounded-xl transition active:scale-95">
             + Anggota
           </button>
         </div>
+      </div>
+
+      <!-- Banner Info Mode Hapus -->
+      <div id="bannerModeHapus" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-[11px] text-rose-900">
+        <span class="font-semibold">🗑️ <strong>Mode Hapus Aktif:</strong> Pilih anggota yang ingin dihapus permanen dari database.</span>
+        <button id="btnExitDeleteMode" type="button" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1 rounded-lg transition">
+          Selesai
+        </button>
       </div>
 
       <!-- Form Tambah Nama Baru (Collapsible) -->
@@ -227,7 +244,7 @@
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Kirim -->
+  <!-- Modal Konfirmasi Kirim Absensi -->
   <div id="modalKonfirmasi" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
     class="fixed inset-0 bg-[#1a2620]/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-[#d8e4dc] space-y-4">
@@ -269,6 +286,44 @@
     </div>
   </div>
 
+  <!-- Modal Konfirmasi Hapus Anggota Permanen -->
+  <div id="modalHapus" role="dialog" aria-modal="true" aria-labelledby="modalHapusTitle"
+    class="fixed inset-0 bg-[#1a2620]/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-rose-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Hapus Data Anggota</span>
+            <h4 id="modalHapusTitle" class="text-base font-extrabold text-[#2c3e35]">Hapus dari Database?</h4>
+          </div>
+        </div>
+        <button id="btnBatalModalHapus" type="button" class="text-xs font-bold text-[#708a7b] hover:text-[#2c3e35] bg-[#f0f4f1] w-7 h-7 rounded-full">✕</button>
+      </div>
+
+      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-1">
+        <p class="text-sm font-extrabold text-[#2c3e35]" id="modalHapusNama">-</p>
+        <p class="text-xs font-semibold text-[#556b5f]" id="modalHapusKelas">-</p>
+        <p class="text-[11px] text-rose-800 pt-2 leading-relaxed">
+          Baris anggota ini akan <strong>dihapus permanen</strong> dari Google Sheets dan nomor urut otomatis dirapikan kembali.
+        </p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button id="btnCancelHapus" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-[#f0f4f1] hover:bg-[#e2ece5] text-[#2c3e35] transition">
+          Batal
+        </button>
+        <button id="btnConfirmHapus" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white shadow-md transition active:scale-95">
+          <span id="btnConfirmHapusText">Ya, Hapus Permanen</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notifikasi -->
   <div id="toast" role="status" aria-live="polite"
     class="fixed top-16 inset-x-4 max-w-md mx-auto bg-[#2c3e35] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden z-50 border border-[#4a5f53] flex items-center justify-between gap-3">
@@ -277,9 +332,9 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxhjY1354QgTmLQNZ21k8S2Za3tJ7xBdbSReiAYX4NWF0BpNGnB7Qhki9J5R4jDnYgVEg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwQE3y-mC_I5elkhmyVWIIgOCOB1ptIdBcX5mhTQ_K-WYjnSTc4sqFRvhzs8x2yR0Cozg/exec';
     const API_TOKEN = 'PRAMUKA_58_SECRET_2026';
-    const CACHE_DB_KEY = 'pramuka58_db_manual_v7';
+    const CACHE_DB_KEY = 'pramuka58_db_manual_v9';
     const DRAFT_PREFIX = 'pramuka58_draft_v1_';
     const CACHE_TTL = 5 * 60 * 1000;
     const REQUEST_TIMEOUT = 15000;
@@ -300,8 +355,11 @@
     let filterStatus = 'ALL';
     let filterGrade = 'ALL';
     let isUserManualOverride = false;
+    let isDeleteMode = false;
+    let pendingDeleteIdx = null;
     let isLoading = false;
     let isSubmitting = false;
+    let isDeleting = false;
     let hasUnsavedChanges = false;
     let searchDebounceTimer = null;
     const els = {};
@@ -312,11 +370,15 @@
         'infoPesertaAktif', 'labelTargetKirim', 'totalPesertaLabel', 'draftBadge',
         'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'inputCariPeserta', 'btnClearSearch',
         'warningDouble', 'warningDoubleText', 'btnPaksaTambah',
-        'btnRefresh', 'refreshIcon', 'btnSetHadir', 'btnToggleTambah', 'btnTutupTambah', 'panelTambahBaru',
+        'btnRefresh', 'refreshIcon', 'btnSetHadir',
+        'btnToggleHapus', 'btnToggleHapusText', 'bannerModeHapus', 'btnExitDeleteMode',
+        'btnToggleTambah', 'btnTutupTambah', 'panelTambahBaru',
         'btnTambahPeserta', 'btnKirim', 'btnKirimText', 'btnKirimIcon', 'labelStatusBawah',
         'statH', 'statS', 'statI', 'statA',
         'modalKonfirmasi', 'btnBatalModal', 'btnCancelKirim', 'btnConfirmKirim',
         'modalTargetText', 'modalTotalText', 'modalH', 'modalS', 'modalI', 'modalA', 'modalCatatanList',
+        'modalHapus', 'btnBatalModalHapus', 'btnCancelHapus', 'btnConfirmHapus', 'btnConfirmHapusText',
+        'modalHapusNama', 'modalHapusKelas',
         'toast', 'toastMsg', 'toastAction'
       ].forEach(id => { els[id] = document.getElementById(id); });
 
@@ -339,11 +401,23 @@
 
       els.btnSetHadir.addEventListener('click', () => setSemuaStatus('H'));
 
-      els.btnToggleTambah.addEventListener('click', () => togglePanelTambah());
+      // Toggle Panel Tambah & Mode Hapus
+      els.btnToggleTambah.addEventListener('click', () => {
+        if (isDeleteMode) toggleDeleteMode(false);
+        togglePanelTambah();
+      });
       els.btnTutupTambah.addEventListener('click', () => togglePanelTambah(false));
+
+      els.btnToggleHapus.addEventListener('click', () => {
+        togglePanelTambah(false);
+        toggleDeleteMode();
+      });
+      els.btnExitDeleteMode.addEventListener('click', () => toggleDeleteMode(false));
+
       els.btnTambahPeserta.addEventListener('click', () => tambahPesertaBaru(false));
       els.btnPaksaTambah.addEventListener('click', () => tambahPesertaBaru(true));
 
+      // Modal Kirim Absensi
       els.btnKirim.addEventListener('click', bukaModalKonfirmasi);
       els.btnBatalModal.addEventListener('click', tutupModalKonfirmasi);
       els.btnCancelKirim.addEventListener('click', tutupModalKonfirmasi);
@@ -353,6 +427,21 @@
       });
       els.modalKonfirmasi.addEventListener('click', e => {
         if (e.target === els.modalKonfirmasi) tutupModalKonfirmasi();
+      });
+
+      // Modal Hapus Anggota
+      els.btnBatalModalHapus.addEventListener('click', tutupModalHapus);
+      els.btnCancelHapus.addEventListener('click', tutupModalHapus);
+      els.btnConfirmHapus.addEventListener('click', eksekusiHapusAnggota);
+      els.modalHapus.addEventListener('click', e => {
+        if (e.target === els.modalHapus && !isDeleting) tutupModalHapus();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          tutupModalKonfirmasi();
+          if (!isDeleting) tutupModalHapus();
+        }
       });
 
       els.inputNamaBaru.addEventListener('input', e => cekNamaDouble(e.target.value));
@@ -410,16 +499,28 @@
         });
       });
 
-      // Event delegation untuk tombol status & hapus anggota baru
+      // Event delegation untuk tombol status, hapus baru, & hapus anggota DB
       els.listAbsensi.addEventListener('click', e => {
         const statusBtn = e.target.closest('[data-action="status"]');
         if (statusBtn) {
           ubahStatus(Number(statusBtn.dataset.index), statusBtn.dataset.status);
           return;
         }
-        const removeBtn = e.target.closest('[data-action="remove-new"]');
-        if (removeBtn) {
-          hapusPesertaBaru(Number(removeBtn.dataset.index));
+        const removeNewBtn = e.target.closest('[data-action="remove-new"]');
+        if (removeNewBtn) {
+          hapusPesertaBaru(Number(removeNewBtn.dataset.index));
+          return;
+        }
+        const deleteMemberBtn = e.target.closest('[data-action="delete-member"]');
+        if (deleteMemberBtn) {
+          const idx = Number(deleteMemberBtn.dataset.index);
+          const item = absensiData[idx];
+          if (!item) return;
+          if (item.isNew) {
+            hapusPesertaBaru(idx);
+          } else {
+            bukaModalHapus(idx);
+          }
         }
       });
 
@@ -449,6 +550,19 @@
       els.panelTambahBaru.classList.toggle('hidden', !shouldShow);
       els.btnToggleTambah.setAttribute('aria-expanded', String(shouldShow));
       if (shouldShow) els.inputNamaBaru.focus();
+    }
+
+    function toggleDeleteMode(forceState) {
+      isDeleteMode = typeof forceState === 'boolean' ? forceState : !isDeleteMode;
+      els.btnToggleHapus.setAttribute('aria-pressed', String(isDeleteMode));
+      els.bannerModeHapus.classList.toggle('hidden', !isDeleteMode);
+      els.btnToggleHapusText.textContent = isDeleteMode ? 'Selesai' : 'Hapus';
+
+      els.btnToggleHapus.className = isDeleteMode
+        ? 'text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1 shadow-sm'
+        : 'text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1';
+
+      renderList();
     }
 
     function updateFilterChipsUI() {
@@ -646,7 +760,6 @@
       const dbAktif = rawPeserta.filter(p => !Array.isArray(p.purnaCols) || !p.purnaCols.includes(colIndex));
       els.infoPesertaAktif.textContent = `Peserta aktif: ${dbAktif.length} anggota`;
 
-      // Cek apakah ada draft tersimpan untuk bulan & minggu ini
       const savedDraft = muatDraft(bulan, minggu);
       const statusMap = savedDraft?.statuses || {};
       const draftNewMembers = Array.isArray(savedDraft?.newMembers) ? savedDraft.newMembers : [];
@@ -733,14 +846,23 @@
         const st = item.status;
         const badgeBaru = item.isNew
           ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold ml-1.5 shrink-0">Baru</span>
-             <button type="button" data-action="remove-new" data-index="${idx}" title="Hapus peserta baru" aria-label="Hapus ${escapeHTML(item.nama)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-md font-bold ml-1">✕</button>`
+             ${!isDeleteMode ? `<button type="button" data-action="remove-new" data-index="${idx}" title="Batal tambah" aria-label="Batal tambah ${escapeHTML(item.nama)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-md font-bold ml-1">✕</button>` : ''}`
           : '';
 
-        const buttonsHTML = ['H', 'S', 'I', 'A'].map(kode => {
-          const isActive = st === kode;
-          const cls = isActive ? `${STATUS_STYLES[kode]} scale-105` : INACTIVE_BTN_STYLE;
-          return `<button type="button" data-action="status" data-index="${idx}" data-status="${kode}" aria-pressed="${isActive}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs transition font-bold ${cls}">${kode}</button>`;
-        }).join('');
+        const rightControlsHTML = isDeleteMode
+          ? `<button type="button" data-action="delete-member" data-index="${idx}"
+               aria-label="Hapus ${escapeHTML(item.nama)}"
+               class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 transition active:scale-95 flex items-center gap-1.5">
+               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+               </svg>
+               <span>Hapus</span>
+             </button>`
+          : ['H', 'S', 'I', 'A'].map(kode => {
+              const isActive = st === kode;
+              const cls = isActive ? `${STATUS_STYLES[kode]} scale-105` : INACTIVE_BTN_STYLE;
+              return `<button type="button" data-action="status" data-index="${idx}" data-status="${kode}" aria-pressed="${isActive}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs transition font-bold ${cls}">${kode}</button>`;
+            }).join('');
 
         return `
           <div data-row-index="${idx}" class="row-item py-3 flex items-center justify-between gap-2.5 transition">
@@ -752,7 +874,7 @@
               </div>
               <p class="text-[11px] text-[#556b5f] pl-6 font-medium">${escapeHTML(item.kelas)}</p>
             </div>
-            <div class="flex gap-1.5 shrink-0">${buttonsHTML}</div>
+            <div class="flex gap-1.5 shrink-0">${rightControlsHTML}</div>
           </div>
         `;
       }).join('');
@@ -836,6 +958,82 @@
       tandaiPerubahan();
       renderList();
       showToast(`Peserta baru "${target.nama}" dibatalkan.`);
+    }
+
+    // Modal & Eksekusi Hapus Permanen dari Google Sheets
+    function bukaModalHapus(idx) {
+      const target = absensiData[idx];
+      if (!target || target.isNew) return;
+      pendingDeleteIdx = idx;
+      els.modalHapusNama.textContent = target.nama;
+      els.modalHapusKelas.textContent = `Kelas ${target.kelas} • Baris #${target.rowIndex}`;
+      els.modalHapus.classList.remove('hidden');
+      els.modalHapus.classList.add('flex');
+    }
+
+    function tutupModalHapus() {
+      pendingDeleteIdx = null;
+      els.modalHapus.classList.add('hidden');
+      els.modalHapus.classList.remove('flex');
+    }
+
+    async function eksekusiHapusAnggota() {
+      if (isDeleting || pendingDeleteIdx === null) return;
+      const target = absensiData[pendingDeleteIdx];
+      if (!target) {
+        tutupModalHapus();
+        return;
+      }
+
+      const deletedRowIndex = target.rowIndex;
+      const deletedIdx = pendingDeleteIdx;
+
+      isDeleting = true;
+      els.btnConfirmHapus.disabled = true;
+      els.btnCancelHapus.disabled = true;
+      els.btnConfirmHapusText.textContent = 'Menghapus...';
+
+      try {
+        const response = await fetchWithTimeout(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token: API_TOKEN,
+            action: 'deletePeserta',
+            rowIndex: target.rowIndex,
+            nama: target.nama
+          })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'Gagal menghapus anggota.');
+        }
+
+        // Sesuaikan rowIndex draft lokal yang posisinya berada di bawah baris terhapus
+        absensiData.splice(deletedIdx, 1);
+        if (typeof deletedRowIndex === 'number') {
+          absensiData.forEach(item => {
+            if (!item.isNew && typeof item.rowIndex === 'number' && item.rowIndex > deletedRowIndex) {
+              item.rowIndex -= 1;
+            }
+          });
+        }
+        simpanDraft();
+
+        tutupModalHapus();
+        showToast(result.message || `Berhasil menghapus ${target.nama}.`, 4500);
+        await muatDataAwal(true);
+      } catch (err) {
+        showToast('Gagal hapus: ' + err.message, 5000);
+      } finally {
+        isDeleting = false;
+        els.btnConfirmHapus.disabled = false;
+        els.btnCancelHapus.disabled = false;
+        els.btnConfirmHapusText.textContent = 'Ya, Hapus Permanen';
+      }
     }
 
     function tandaiPerubahan() {
