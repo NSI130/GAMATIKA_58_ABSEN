@@ -33,3 +33,4 @@ Aplikasi web pencatatan kehadiran anggota **Pramuka Ambalan 58** berbasis single
 ```text
 ├── index.html      # Seluruh antarmuka UI, styling, dan logika aplikasi
 └── README.md       # Dokumentasi proyek
+└── Security.md     # Sistem Pengaduan Kerusakan
