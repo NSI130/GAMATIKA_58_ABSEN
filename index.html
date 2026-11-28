@@ -87,7 +87,14 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f0f4f1] text-xs">
-        <span class="text-[#556b5f] font-medium" id="infoPesertaAktif">Memuat peserta...</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[#556b5f] font-medium" id="infoPesertaAktif">Memuat peserta...</span>
+          <button id="btnToggleKelasXII" type="button"
+            title="Sembunyikan atau tampilkan anggota Kelas XII (Purna)"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+            🙈 Kls XII Disembunyikan
+          </button>
+        </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btnSetLibur" type="button"
             class="text-white font-bold bg-[#666666] hover:bg-[#4d4d4d] px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1 shadow-xs">
@@ -243,7 +250,7 @@
           <button type="button" data-filter-grade="ALL" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#eaf1ec] text-[#2c3e35] shrink-0 transition">Semua Kls</button>
           <button type="button" data-filter-grade="X" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls X</button>
           <button type="button" data-filter-grade="XI" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls XI</button>
-          <button type="button" data-filter-grade="XII" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls XII</button>
+          <button type="button" data-filter-grade="XII" class="chip-grade hidden px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls XII</button>
         </div>
       </div>
 
@@ -367,6 +374,7 @@
     const API_TOKEN = 'PRAMUKA_58_SECRET_2026';
     const CACHE_DB_KEY = 'pramuka58_db_manual_v11';
     const DRAFT_PREFIX = 'pramuka58_draft_v1_';
+    const HIDE_XII_KEY = 'pramuka58_hide_xii_v1';
     const CACHE_TTL = 5 * 60 * 1000;
     const REQUEST_TIMEOUT = 15000;
 
@@ -386,6 +394,7 @@
     let searchQuery = '';
     let filterStatus = 'ALL';
     let filterGrade = 'ALL';
+    let hideKelasXII = true;
     let isUserManualOverride = false;
     let isDeleteMode = false;
     let pendingDeleteIdx = null;
@@ -399,7 +408,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       [
         'statusKoneksi', 'statusDot', 'selectBulan', 'selectMinggu', 'badgeAutoDetect',
-        'infoPesertaAktif', 'labelTargetKirim', 'totalPesertaLabel', 'draftBadge',
+        'infoPesertaAktif', 'btnToggleKelasXII', 'labelTargetKirim', 'totalPesertaLabel', 'draftBadge',
         'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'inputCariPeserta', 'btnClearSearch',
         'warningDouble', 'warningDoubleText', 'btnPaksaTambah',
         'btnRefresh', 'refreshIcon', 'btnSetHadir', 'btnSetLibur', 'btnSetLiburText',
@@ -416,11 +425,28 @@
         'toast', 'toastMsg', 'toastAction'
       ].forEach(id => { els[id] = document.getElementById(id); });
 
+      try {
+        const savedHideXII = localStorage.getItem(HIDE_XII_KEY);
+        hideKelasXII = savedHideXII === null ? true : savedHideXII === '1';
+      } catch {}
+
+      updateToggleKelasXIIUI();
       renderSkeleton();
 
       els.btnRefresh.addEventListener('click', () => {
         if (hasUnsavedChanges && !confirm('Ada perubahan yang belum dikirim ke Sheets. Tetap muat ulang database?')) return;
         muatDataAwal(true);
+      });
+
+      els.btnToggleKelasXII.addEventListener('click', () => {
+        hideKelasXII = !hideKelasXII;
+        try {
+          localStorage.setItem(HIDE_XII_KEY, hideKelasXII ? '1' : '0');
+        } catch {}
+        buildListAbsensi();
+        showToast(hideKelasXII
+          ? 'Anggota Kelas XII (Purna) disembunyikan.'
+          : 'Anggota Kelas XII ditampilkan kembali.');
       });
 
       els.badgeAutoDetect.addEventListener('click', () => {
@@ -580,6 +606,38 @@
       muatDataAwal(false);
     });
 
+    function getGrade(kelas) {
+      const clean = String(kelas || '').trim().toUpperCase();
+      const token = clean.split(/[\s\-_/]+/)[0];
+      if (token === '12') return 'XII';
+      if (token === '11') return 'XI';
+      if (token === '10') return 'X';
+      return token;
+    }
+
+    function updateToggleKelasXIIUI() {
+      if (!els.btnToggleKelasXII) return;
+      const jumlahXII = rawPeserta.filter(p => getGrade(p.kelas) === 'XII').length;
+      const countLabel = jumlahXII > 0 ? ` (${jumlahXII})` : '';
+
+      if (hideKelasXII) {
+        els.btnToggleKelasXII.textContent = `🙈 Kls XII Disembunyikan${countLabel}`;
+        els.btnToggleKelasXII.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+      } else {
+        els.btnToggleKelasXII.textContent = `👁️ Kls XII Ditampilkan${countLabel}`;
+        els.btnToggleKelasXII.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-[#eaf1ec] text-[#2c3e35] border-[#d8e4dc] hover:bg-[#dce8e0]';
+      }
+
+      const chipXII = document.querySelector('[data-filter-grade="XII"]');
+      if (chipXII) {
+        chipXII.classList.toggle('hidden', hideKelasXII);
+      }
+      if (hideKelasXII && filterGrade === 'XII') {
+        filterGrade = 'ALL';
+        updateFilterChipsUI();
+      }
+    }
+
     function isSemuaLibur() {
       return absensiData.length > 0 && absensiData.every(item => item.status === 'L');
     }
@@ -612,7 +670,8 @@
       });
       document.querySelectorAll('.chip-grade').forEach(btn => {
         const active = btn.dataset.filterGrade === filterGrade;
-        btn.className = `chip-grade px-2.5 py-1.5 rounded-xl font-bold shrink-0 transition ${active ? 'bg-[#2c3e35] text-white' : 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]'}`;
+        const hiddenClass = (btn.dataset.filterGrade === 'XII' && hideKelasXII) ? 'hidden ' : '';
+        btn.className = `chip-grade ${hiddenClass}px-2.5 py-1.5 rounded-xl font-bold shrink-0 transition ${active ? 'bg-[#2c3e35] text-white' : 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]'}`;
       });
     }
 
@@ -714,6 +773,7 @@
     function terapkanDataKeUI(data, sumberLabel, connState = 'live') {
       rawJadwal = Array.isArray(data.jadwal) ? data.jadwal : [];
       rawPeserta = Array.isArray(data.peserta) ? data.peserta : [];
+      updateToggleKelasXIIUI();
       isiDropdownBulan();
       setConnectionStatus(`${data.sheetName || 'Database'} (${sumberLabel})`, connState);
     }
@@ -806,8 +866,13 @@
         ? `${bulan || '-'} • M${minggu || '-'} (Kolom ${colLetter})`
         : `${bulan || '-'} • M${minggu || '-'}`;
 
-      const dbAktif = rawPeserta.filter(p => !Array.isArray(p.purnaCols) || !p.purnaCols.includes(colIndex));
+      const dbAktif = rawPeserta.filter(p => {
+        if (Array.isArray(p.purnaCols) && p.purnaCols.includes(colIndex)) return false;
+        if (hideKelasXII && getGrade(p.kelas) === 'XII') return false;
+        return true;
+      });
       els.infoPesertaAktif.textContent = `Peserta aktif: ${dbAktif.length} anggota`;
+      updateToggleKelasXIIUI();
 
       const savedDraft = muatDraft(bulan, minggu);
       const statusMap = savedDraft?.statuses || {};
@@ -886,7 +951,7 @@
       updateSummaryBar();
 
       if (absensiData.length === 0) {
-        container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-8 font-medium">Belum ada data peserta.</p>`;
+        container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-8 font-medium">Belum ada data peserta aktif.</p>`;
         return;
       }
 
@@ -895,8 +960,7 @@
         .filter(({ item }) => {
           if (filterStatus !== 'ALL' && item.status !== filterStatus) return false;
           if (filterGrade !== 'ALL') {
-            const grade = String(item.kelas || '').split('-')[0].trim().toUpperCase();
-            if (grade !== filterGrade) return false;
+            if (getGrade(item.kelas) !== filterGrade) return false;
           }
           if (searchQuery) {
             return normalizeText(item.nama).includes(searchQuery) || normalizeText(item.kelas).includes(searchQuery);
@@ -986,7 +1050,7 @@
       renderList();
 
       const labelStatus = kode === 'L'
-        ? 'LIBUR (Semua anggota otomatis ditandai libur)'
+        ? 'LIBUR (Semua anggota aktif otomatis ditandai libur)'
         : `Semua status diubah menjadi ${kode}`;
 
       showToast(labelStatus, {
