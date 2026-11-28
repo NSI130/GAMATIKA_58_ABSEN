@@ -88,10 +88,35 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f0f4f1] text-xs">
         <span class="text-[#556b5f] font-medium" id="infoPesertaAktif">Memuat peserta...</span>
-        <button id="btnSetHadir" type="button" class="text-[#2c3e35] font-bold hover:bg-[#dce8e0] bg-[#eaf1ec] px-3 py-1.5 rounded-xl transition active:scale-95">
-          ✓ Set Semua Hadir (H)
-        </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnSetLibur" type="button"
+            class="text-white font-bold bg-[#666666] hover:bg-[#4d4d4d] px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1 shadow-xs">
+            <span>🏖️</span>
+            <span id="btnSetLiburText">Set Libur</span>
+          </button>
+          <button id="btnSetHadir" type="button"
+            class="text-[#2c3e35] font-bold hover:bg-[#dce8e0] bg-[#eaf1ec] px-3 py-1.5 rounded-xl transition active:scale-95">
+            ✓ Set Semua Hadir (H)
+          </button>
+        </div>
       </div>
+    </section>
+
+    <!-- Banner Status Libur Aktif -->
+    <section id="bannerLiburAktif" class="hidden bg-[#666666] text-white rounded-3xl p-4 sm:p-5 shadow-sm border border-[#4d4d4d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2">
+          <span class="text-sm">🏖️</span>
+          <h4 class="text-xs sm:text-sm font-extrabold tracking-tight">Mode Libur Aktif (Semua Anggota)</h4>
+        </div>
+        <p class="text-[11px] text-neutral-200 leading-relaxed">
+          Seluruh sel aktif pada minggu ini otomatis dikosongkan dan diberi warna <strong>Abu-abu tua 3</strong> di Google Sheets.
+        </p>
+      </div>
+      <button id="btnBatalLibur" type="button"
+        class="shrink-0 self-start sm:self-center bg-white hover:bg-neutral-100 text-[#2c3e35] text-xs font-bold px-3.5 py-2 rounded-xl transition active:scale-95 shadow-xs">
+        Batalkan Libur
+      </button>
     </section>
 
     <!-- Live Summary Stats -->
@@ -213,6 +238,7 @@
           <button type="button" data-filter-status="S" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Sakit</button>
           <button type="button" data-filter-status="I" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Izin</button>
           <button type="button" data-filter-status="A" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Alpa</button>
+          <button type="button" data-filter-status="L" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Libur</button>
           <span class="text-[#d8e4dc] mx-0.5">|</span>
           <button type="button" data-filter-grade="ALL" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#eaf1ec] text-[#2c3e35] shrink-0 transition">Semua Kls</button>
           <button type="button" data-filter-grade="X" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls X</button>
@@ -265,11 +291,16 @@
           <span class="text-[#556b5f]">Total Dicatat</span>
           <strong id="modalTotalText" class="text-[#2c3e35]">-</strong>
         </div>
-        <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#e2ece5] text-center">
+        <div id="modalStatsGrid" class="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#e2ece5] text-center">
           <div class="bg-emerald-50 text-emerald-800 rounded-xl py-1.5 font-bold">H: <span id="modalH">0</span></div>
           <div class="bg-cyan-50 text-cyan-800 rounded-xl py-1.5 font-bold">S: <span id="modalS">0</span></div>
           <div class="bg-amber-50 text-amber-800 rounded-xl py-1.5 font-bold">I: <span id="modalI">0</span></div>
           <div class="bg-rose-50 text-rose-800 rounded-xl py-1.5 font-bold">A: <span id="modalA">0</span></div>
+        </div>
+        <div id="modalLiburInfo" class="hidden pt-2 border-t border-[#e2ece5]">
+          <div class="bg-[#666666] text-white rounded-xl p-3 text-[11px] leading-relaxed font-medium">
+            🏖️ <strong>LIBUR:</strong> Seluruh anggota pada kolom ini akan dikosongkan dan diwarnai <strong>Abu-abu tua 3</strong> di Google Sheets.
+          </div>
         </div>
       </div>
 
@@ -332,9 +363,9 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwQE3y-mC_I5elkhmyVWIIgOCOB1ptIdBcX5mhTQ_K-WYjnSTc4sqFRvhzs8x2yR0Cozg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzEiGT585q1Y12ktnL_N3fbwQKjsZwfXk56FTdax1Zrnu5vIfoPtysP_GSr6NfF94LZcA/exec';
     const API_TOKEN = 'PRAMUKA_58_SECRET_2026';
-    const CACHE_DB_KEY = 'pramuka58_db_manual_v9';
+    const CACHE_DB_KEY = 'pramuka58_db_manual_v11';
     const DRAFT_PREFIX = 'pramuka58_draft_v1_';
     const CACHE_TTL = 5 * 60 * 1000;
     const REQUEST_TIMEOUT = 15000;
@@ -343,7 +374,8 @@
       H: 'bg-[#00c853] text-white shadow-sm',
       S: 'bg-[#00bcd4] text-white shadow-sm',
       I: 'bg-[#ffd600] text-[#1a2620] shadow-sm',
-      A: 'bg-[#ff1744] text-white shadow-sm'
+      A: 'bg-[#ff1744] text-white shadow-sm',
+      L: 'bg-[#666666] text-white shadow-sm'
     };
     const INACTIVE_BTN_STYLE = 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]';
     const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -370,13 +402,15 @@
         'infoPesertaAktif', 'labelTargetKirim', 'totalPesertaLabel', 'draftBadge',
         'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'inputCariPeserta', 'btnClearSearch',
         'warningDouble', 'warningDoubleText', 'btnPaksaTambah',
-        'btnRefresh', 'refreshIcon', 'btnSetHadir',
+        'btnRefresh', 'refreshIcon', 'btnSetHadir', 'btnSetLibur', 'btnSetLiburText',
+        'bannerLiburAktif', 'btnBatalLibur',
         'btnToggleHapus', 'btnToggleHapusText', 'bannerModeHapus', 'btnExitDeleteMode',
         'btnToggleTambah', 'btnTutupTambah', 'panelTambahBaru',
         'btnTambahPeserta', 'btnKirim', 'btnKirimText', 'btnKirimIcon', 'labelStatusBawah',
         'statH', 'statS', 'statI', 'statA',
-        'modalKonfirmasi', 'btnBatalModal', 'btnCancelKirim', 'btnConfirmKirim',
-        'modalTargetText', 'modalTotalText', 'modalH', 'modalS', 'modalI', 'modalA', 'modalCatatanList',
+        'modalKonfirmasi', 'modalTitle', 'btnBatalModal', 'btnCancelKirim', 'btnConfirmKirim',
+        'modalTargetText', 'modalTotalText', 'modalStatsGrid', 'modalLiburInfo',
+        'modalH', 'modalS', 'modalI', 'modalA', 'modalCatatanList',
         'modalHapus', 'btnBatalModalHapus', 'btnCancelHapus', 'btnConfirmHapus', 'btnConfirmHapusText',
         'modalHapusNama', 'modalHapusKelas',
         'toast', 'toastMsg', 'toastAction'
@@ -400,6 +434,8 @@
       });
 
       els.btnSetHadir.addEventListener('click', () => setSemuaStatus('H'));
+      els.btnSetLibur.addEventListener('click', () => setSemuaStatus('L'));
+      els.btnBatalLibur.addEventListener('click', () => setSemuaStatus('H'));
 
       // Toggle Panel Tambah & Mode Hapus
       els.btnToggleTambah.addEventListener('click', () => {
@@ -543,6 +579,10 @@
 
       muatDataAwal(false);
     });
+
+    function isSemuaLibur() {
+      return absensiData.length > 0 && absensiData.every(item => item.status === 'L');
+    }
 
     function togglePanelTambah(forceState) {
       const isHidden = els.panelTambahBaru.classList.contains('hidden');
@@ -696,7 +736,12 @@
     function autoDetectJadwal(bulanUnik) {
       const now = new Date();
       const bulanIniNama = MONTH_NAMES[now.getMonth()];
-      if (bulanUnik.includes(bulanIniNama)) {
+      const tahunIni = now.getFullYear();
+      const targetBulanFull = `${bulanIniNama} ${tahunIni}`;
+
+      if (bulanUnik.includes(targetBulanFull)) {
+        els.selectBulan.value = targetBulanFull;
+      } else if (bulanUnik.includes(bulanIniNama)) {
         els.selectBulan.value = bulanIniNama;
       }
 
@@ -720,7 +765,10 @@
       const mingguList = rawJadwal.filter(j => j.bulan === bulanTerpilih);
 
       selectMinggu.innerHTML = mingguList
-        .map(m => `<option value="${m.minggu}" data-col="${m.colIndex}" data-letter="${m.colLetter}">Minggu ke-${m.minggu} (Kolom ${m.colLetter})</option>`)
+        .map(m => {
+          const liburTag = m.isLibur ? ' • LIBUR' : '';
+          return `<option value="${m.minggu}" data-col="${m.colIndex}" data-letter="${m.colLetter}" data-libur="${m.isLibur ? '1' : '0'}">Minggu ke-${m.minggu} (Kolom ${m.colLetter})${liburTag}</option>`;
+        })
         .join('');
 
       if (prev && mingguList.some(m => String(m.minggu) === prev)) selectMinggu.value = prev;
@@ -752,6 +800,7 @@
       const opt = selectMinggu.options[selectMinggu.selectedIndex];
       const colIndex = opt ? Number(opt.dataset.col) : null;
       const colLetter = opt ? (opt.dataset.letter || '') : '';
+      const serverIsLibur = opt ? opt.dataset.libur === '1' : false;
 
       els.labelTargetKirim.textContent = colLetter
         ? `${bulan || '-'} • M${minggu || '-'} (Kolom ${colLetter})`
@@ -763,12 +812,13 @@
       const savedDraft = muatDraft(bulan, minggu);
       const statusMap = savedDraft?.statuses || {};
       const draftNewMembers = Array.isArray(savedDraft?.newMembers) ? savedDraft.newMembers : [];
+      const defaultStatus = !savedDraft && serverIsLibur ? 'L' : 'H';
 
       absensiData = dbAktif.map(p => ({
         rowIndex: p.rowIndex,
         nama: p.nama,
         kelas: p.kelas,
-        status: statusMap[p.rowIndex] || 'H',
+        status: statusMap[p.rowIndex] || defaultStatus,
         isNew: false
       }));
 
@@ -777,7 +827,7 @@
           rowIndex: null,
           nama: nm.nama,
           kelas: nm.kelas,
-          status: nm.status || 'H',
+          status: nm.status || defaultStatus,
           isNew: true
         });
       });
@@ -793,9 +843,14 @@
 
     function updateSummaryBar() {
       const total = absensiData.length;
+      const allLibur = isSemuaLibur();
       els.totalPesertaLabel.textContent = `${total} peserta`;
 
-      const summary = { H: 0, S: 0, I: 0, A: 0 };
+      // Tampilkan/sembunyikan banner libur & ubah gaya tombol Set Libur
+      els.bannerLiburAktif.classList.toggle('hidden', !allLibur);
+      els.btnSetLiburText.textContent = allLibur ? 'Libur Aktif ✓' : 'Set Libur';
+
+      const summary = { H: 0, S: 0, I: 0, A: 0, L: 0 };
       for (const item of absensiData) {
         if (summary[item.status] !== undefined) summary[item.status]++;
       }
@@ -807,11 +862,23 @@
 
       if (total === 0) {
         els.labelStatusBawah.textContent = 'Belum ada peserta';
+        els.labelStatusBawah.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5 truncate';
+        els.btnKirimText.textContent = 'Kirim ke Sheets';
         return;
       }
 
+      if (allLibur) {
+        els.labelStatusBawah.textContent = `🏖️ LIBUR (${total} anggota • Abu-abu tua 3)`;
+        els.labelStatusBawah.className = 'text-[11px] font-bold text-[#555555] mt-0.5 truncate';
+        els.btnKirimText.textContent = 'Kirim Libur';
+        return;
+      }
+
+      els.btnKirimText.textContent = 'Kirim ke Sheets';
+      els.labelStatusBawah.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5 truncate';
       const persenHadir = Math.round((summary.H / total) * 100);
-      els.labelStatusBawah.textContent = `Hadir ${summary.H} (${persenHadir}%) • S ${summary.S} • I ${summary.I} • A ${summary.A}`;
+      const liburPart = summary.L > 0 ? ` • L ${summary.L}` : '';
+      els.labelStatusBawah.textContent = `Hadir ${summary.H} (${persenHadir}%) • S ${summary.S} • I ${summary.I} • A ${summary.A}${liburPart}`;
     }
 
     function renderList() {
@@ -849,6 +916,10 @@
              ${!isDeleteMode ? `<button type="button" data-action="remove-new" data-index="${idx}" title="Batal tambah" aria-label="Batal tambah ${escapeHTML(item.nama)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-md font-bold ml-1">✕</button>` : ''}`
           : '';
 
+        const badgeLiburRow = (!isDeleteMode && st === 'L')
+          ? `<span class="text-[10px] bg-[#666666] text-white px-2 py-0.5 rounded-md font-bold ml-1.5 shrink-0">LIBUR</span>`
+          : '';
+
         const rightControlsHTML = isDeleteMode
           ? `<button type="button" data-action="delete-member" data-index="${idx}"
                aria-label="Hapus ${escapeHTML(item.nama)}"
@@ -870,6 +941,7 @@
               <div class="flex items-center gap-1">
                 <span class="text-[11px] font-mono text-[#708a7b] w-5 shrink-0">${visualIdx + 1}.</span>
                 <p class="text-xs sm:text-sm font-bold text-[#2c3e35] truncate">${escapeHTML(item.nama)}</p>
+                ${badgeLiburRow}
                 ${badgeBaru}
               </div>
               <p class="text-[11px] text-[#556b5f] pl-6 font-medium">${escapeHTML(item.kelas)}</p>
@@ -884,8 +956,14 @@
       if (!Number.isInteger(idx) || !absensiData[idx] || !STATUS_STYLES[kode]) return;
       if (absensiData[idx].status === kode) return;
 
+      const wasAllLibur = isSemuaLibur();
       absensiData[idx].status = kode;
       tandaiPerubahan();
+
+      if (wasAllLibur) {
+        renderList();
+        return;
+      }
 
       const rowEl = els.listAbsensi.querySelector(`[data-row-index="${idx}"]`);
       if (rowEl) {
@@ -907,7 +985,11 @@
       tandaiPerubahan();
       renderList();
 
-      showToast(`Semua status diubah menjadi ${kode}`, {
+      const labelStatus = kode === 'L'
+        ? 'LIBUR (Semua anggota otomatis ditandai libur)'
+        : `Semua status diubah menjadi ${kode}`;
+
+      showToast(labelStatus, {
         duration: 5000,
         actionLabel: 'Urungkan',
         onAction: () => {
@@ -939,7 +1021,7 @@
         rowIndex: null,
         nama,
         kelas,
-        status: 'H',
+        status: isSemuaLibur() ? 'L' : 'H',
         isNew: true
       });
 
@@ -1012,7 +1094,6 @@
           throw new Error(result.message || 'Gagal menghapus anggota.');
         }
 
-        // Sesuaikan rowIndex draft lokal yang posisinya berada di bawah baris terhapus
         absensiData.splice(deletedIdx, 1);
         if (typeof deletedRowIndex === 'number') {
           absensiData.forEach(item => {
@@ -1050,18 +1131,28 @@
         return;
       }
 
-      const summary = { H: 0, S: 0, I: 0, A: 0 };
+      const allLibur = isSemuaLibur();
+      const summary = { H: 0, S: 0, I: 0, A: 0, L: 0 };
       const catatan = [];
+
       absensiData.forEach(item => {
         if (summary[item.status] !== undefined) summary[item.status]++;
-        if (item.status !== 'H' || item.isNew) {
-          const tag = item.isNew ? `Baru • ${item.status}` : item.status;
+        if (!allLibur && (item.status !== 'H' || item.isNew)) {
+          const labelSt = item.status === 'L' ? 'LIBUR' : item.status;
+          const tag = item.isNew ? `Baru • ${labelSt}` : labelSt;
           catatan.push(`<div>• <strong>${escapeHTML(item.nama)}</strong> (${escapeHTML(item.kelas)}) — <span class="font-bold">${tag}</span></div>`);
+        } else if (allLibur && item.isNew) {
+          catatan.push(`<div>• <strong>${escapeHTML(item.nama)}</strong> (${escapeHTML(item.kelas)}) — <span class="font-bold">Anggota Baru</span></div>`);
         }
       });
 
+      els.modalTitle.textContent = allLibur ? 'Kirim Status Libur ke Sheets?' : 'Kirim Data Absensi?';
       els.modalTargetText.textContent = els.labelTargetKirim.textContent;
       els.modalTotalText.textContent = `${absensiData.length} anggota`;
+
+      els.modalStatsGrid.classList.toggle('hidden', allLibur);
+      els.modalLiburInfo.classList.toggle('hidden', !allLibur);
+
       els.modalH.textContent = summary.H;
       els.modalS.textContent = summary.S;
       els.modalI.textContent = summary.I;
@@ -1093,6 +1184,7 @@
         return;
       }
 
+      const allLibur = isSemuaLibur();
       const uniqueExisting = new Map();
       absensiData.forEach(r => {
         if (!r.isNew && r.rowIndex !== null && !uniqueExisting.has(r.rowIndex)) {
@@ -1108,6 +1200,7 @@
         token: API_TOKEN,
         bulan,
         minggu,
+        isLibur: allLibur,
         absensi: Array.from(uniqueExisting.values()),
         pesertaBaru
       };
@@ -1116,7 +1209,7 @@
       els.btnKirim.disabled = true;
       els.btnKirimText.textContent = 'Mengirim...';
       els.btnKirimIcon.classList.add('hidden');
-      els.labelStatusBawah.textContent = 'Menyimpan data ke Sheets...';
+      els.labelStatusBawah.textContent = allLibur ? 'Menyimpan status libur ke Sheets...' : 'Menyimpan data ke Sheets...';
 
       try {
         const response = await fetchWithTimeout(API_URL, {
@@ -1143,7 +1236,6 @@
       } finally {
         isSubmitting = false;
         els.btnKirim.disabled = false;
-        els.btnKirimText.textContent = 'Kirim ke Sheets';
         els.btnKirimIcon.classList.remove('hidden');
         updateSummaryBar();
       }
