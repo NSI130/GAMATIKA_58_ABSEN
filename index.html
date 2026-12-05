@@ -2,460 +2,1405 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Scanner Absensi Pramuka 58</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Pramuka 58</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
-    input[type="range"] { accent-color: #16a34a; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f2f5f0;
+      color: #2c3e35;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .row-item { content-visibility: auto; contain-intrinsic-size: 64px; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-24">
+<body class="min-h-screen pb-36 selection:bg-[#2c3e35] selection:text-white">
 
-  <!-- Header -->
-  <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="font-bold text-base leading-tight">Absensi Pramuka 58</h1>
-        <p class="text-xs text-emerald-100" id="statusKoneksi">Menghubungkan ke Spreadsheet...</p>
+  <!-- Header / Navbar -->
+  <header class="bg-[#eaf1ec]/90 border-b border-[#d8e4dc] sticky top-0 z-30 shadow-sm backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-[#2c3e35] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          58
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-[#2c3e35] truncate">Pramuka Ambalan 58</h1>
+          <div class="flex items-center gap-1.5">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <p class="text-[11px] text-[#556b5f] font-medium truncate" id="statusKoneksi">Menghubungkan ke Database...</p>
+          </div>
+        </div>
       </div>
-      <button onclick="muatDataAwal()" class="text-xs bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-lg font-medium transition">
-        Refresh DB
+      <button id="btnRefresh" type="button" class="text-xs bg-[#2c3e35] hover:bg-[#1a2620] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm transition active:scale-95 shrink-0 flex items-center gap-1.5">
+        <span id="refreshIcon" class="inline-block">↻</span>
+        <span>Refresh DB</span>
       </button>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Step 1: Pilih Jadwal (Bulan & Minggu) -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Target Kolom Spreadsheet</h2>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
-          <select id="selectBulan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-emerald-600"></select>
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-[#dbe6df] via-[#e4ede7] to-[#cfe0d5] border border-[#c5d7cc] rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-sm">
+      <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-[#b9cfc1] rounded-full opacity-40 pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1">
+          <span class="inline-block bg-[#2c3e35] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            Absensi Digital
+          </span>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-[#2c3e35] tracking-tight">Sistem Pencatatan Kehadiran</h2>
+          <p class="text-xs text-[#4a5f53] font-medium">
+            Pramuka SMAN 58 Jakarta • Terintegrasi Google Sheets
+          </p>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu ke-</label>
-          <select id="selectMinggu" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-emerald-600"></select>
-        </div>
-      </div>
-      <p class="text-xs text-slate-500 mt-2" id="infoPesertaAktif">Memuat data peserta...</p>
-    </section>
-
-    <!-- Step 2: Ambil / Upload Foto Halaman Folio -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Foto Kolom TTD Buku Folio</h2>
-        <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">Posisikan Tegak Lurus</span>
-      </div>
-
-      <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-emerald-400 rounded-xl bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition">
-        <div class="text-center px-4">
-          <p class="text-sm font-semibold text-emerald-700">Ambil Foto / Pilih Gambar Absen</p>
-          <p class="text-xs text-slate-500 mt-0.5">Mendukung kamera langsung atau galeri HP</p>
-        </div>
-        <input type="file" id="inputFoto" accept="image/*" capture="environment" class="hidden" />
-      </label>
-
-      <!-- Area Canvas Preview & Kalibrasi Grid -->
-      <div id="areaKalibrasi" class="hidden space-y-3 pt-2">
-        <div class="relative w-full overflow-hidden rounded-lg border border-slate-300 bg-slate-900 flex justify-center">
-          <canvas id="canvasPreview" class="max-w-full h-auto block"></canvas>
-        </div>
-
-        <!-- Kontrol Kalibrasi Kotak TTD -->
-        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Kalibrasi Posisi Kolom TTD</span>
-            <button onclick="resetKalibrasi()" class="text-emerald-700 font-semibold underline">Reset Posisi</button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Batas Atas</span><span id="valTop">10%</span></div>
-              <input type="range" id="rangeTop" min="0" max="80" value="10" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Batas Bawah</span><span id="valBottom">92%</span></div>
-              <input type="range" id="rangeBottom" min="20" max="100" value="92" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Kiri Kolom TTD</span><span id="valLeft">65%</span></div>
-              <input type="range" id="rangeLeft" min="0" max="95" value="65" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Kanan Kolom TTD</span><span id="valRight">95%</span></div>
-              <input type="range" id="rangeRight" min="5" max="100" value="95" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-          </div>
-
-          <div class="pt-1 border-t border-slate-200 grid grid-cols-2 gap-x-4 gap-y-2">
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Kepekatan Tinta</span><span id="valDarkness">135</span></div>
-              <input type="range" id="rangeDarkness" min="60" max="210" value="135" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-            <div>
-              <div class="flex justify-between text-slate-600"><span>Min. Coretan (%)</span><span id="valMinInk">2.5%</span></div>
-              <input type="range" id="rangeMinInk" min="0.5" max="15" step="0.5" value="2.5" class="w-full" oninput="prosesDeteksiTinta()" />
-            </div>
-          </div>
+        <div id="draftBadge" class="hidden self-start sm:self-center bg-amber-100/90 border border-amber-300 text-amber-900 text-[11px] font-bold px-3 py-1.5 rounded-2xl shadow-sm">
+          ● Draft tersimpan lokal
         </div>
       </div>
     </section>
 
-    <!-- Step 3: Daftar Hasil Scan & Koreksi Manual -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Hasil & Koreksi Cepat</h2>
-        <div class="flex gap-1.5 text-[11px] font-bold">
-          <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded" id="countH">H: 0</span>
-          <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded" id="countA">A: 0</span>
-          <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded" id="countIS">I/S: 0</span>
+    <!-- Step 1: Pilih Jadwal -->
+    <section class="bg-white p-5 rounded-3xl shadow-sm border border-[#e2ece5] space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#708a7b]">1. Jadwal Pertemuan</h3>
+        <button id="badgeAutoDetect" type="button" title="Klik untuk kembali ke deteksi jadwal otomatis"
+          class="text-[10px] bg-[#eaf1ec] text-[#2c3e35] font-bold px-3 py-1 rounded-full ring-1 ring-[#d8e4dc] transition">
+          ✨ Auto-Detected
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="selectBulan" class="block text-xs font-bold text-[#4a5f53] mb-1.5">Bulan</label>
+          <select id="selectBulan" class="w-full border border-[#d8e4dc] rounded-2xl px-4 py-2.5 text-sm bg-[#f9fbf9] text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35] focus:bg-white transition"></select>
+        </div>
+        <div>
+          <label for="selectMinggu" class="block text-xs font-bold text-[#4a5f53] mb-1.5">Minggu ke-</label>
+          <select id="selectMinggu" class="w-full border border-[#d8e4dc] rounded-2xl px-4 py-2.5 text-sm bg-[#f9fbf9] text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35] focus:bg-white transition"></select>
         </div>
       </div>
 
-      <div id="listPesertaContainer" class="divide-y divide-slate-100">
-        <p class="text-sm text-slate-400 text-center py-6">Belum ada data dimuat.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f0f4f1] text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[#556b5f] font-medium" id="infoPesertaAktif">Memuat peserta...</span>
+          <button id="btnToggleKelasXII" type="button"
+            title="Sembunyikan atau tampilkan anggota Kelas XII (Purna)"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+            🙈 Kls XII Disembunyikan
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnSetLibur" type="button"
+            class="text-white font-bold bg-[#666666] hover:bg-[#4d4d4d] px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1 shadow-xs">
+            <span>🏖️</span>
+            <span id="btnSetLiburText">Set Libur</span>
+          </button>
+          <button id="btnSetHadir" type="button"
+            class="text-[#2c3e35] font-bold hover:bg-[#dce8e0] bg-[#eaf1ec] px-3 py-1.5 rounded-xl transition active:scale-95">
+            ✓ Set Semua Hadir (H)
+          </button>
+        </div>
       </div>
+    </section>
+
+    <!-- Banner Status Libur Aktif -->
+    <section id="bannerLiburAktif" class="hidden bg-[#666666] text-white rounded-3xl p-4 sm:p-5 shadow-sm border border-[#4d4d4d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2">
+          <span class="text-sm">🏖️</span>
+          <h4 class="text-xs sm:text-sm font-extrabold tracking-tight">Mode Libur Aktif (Semua Anggota)</h4>
+        </div>
+        <p class="text-[11px] text-neutral-200 leading-relaxed">
+          Seluruh sel aktif pada minggu ini otomatis dikosongkan dan diberi warna <strong>Abu-abu tua 3</strong> di Google Sheets.
+        </p>
+      </div>
+      <button id="btnBatalLibur" type="button"
+        class="shrink-0 self-start sm:self-center bg-white hover:bg-neutral-100 text-[#2c3e35] text-xs font-bold px-3.5 py-2 rounded-xl transition active:scale-95 shadow-xs">
+        Batalkan Libur
+      </button>
+    </section>
+
+    <!-- Live Summary Stats -->
+    <section aria-label="Ringkasan Kehadiran" class="grid grid-cols-4 gap-2 sm:gap-3">
+      <button type="button" data-stat-filter="H" class="stat-card bg-white p-3 rounded-2xl border border-[#e2ece5] shadow-sm text-left transition hover:border-[#00c853] active:scale-95">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-[#556b5f]">Hadir</span>
+          <span class="w-2 h-2 rounded-full bg-[#00c853]"></span>
+        </div>
+        <p id="statH" class="text-lg sm:text-xl font-extrabold text-[#2c3e35] mt-1">0</p>
+      </button>
+      <button type="button" data-stat-filter="S" class="stat-card bg-white p-3 rounded-2xl border border-[#e2ece5] shadow-sm text-left transition hover:border-[#00bcd4] active:scale-95">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-[#556b5f]">Sakit</span>
+          <span class="w-2 h-2 rounded-full bg-[#00bcd4]"></span>
+        </div>
+        <p id="statS" class="text-lg sm:text-xl font-extrabold text-[#2c3e35] mt-1">0</p>
+      </button>
+      <button type="button" data-stat-filter="I" class="stat-card bg-white p-3 rounded-2xl border border-[#e2ece5] shadow-sm text-left transition hover:border-[#ffd600] active:scale-95">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-[#556b5f]">Izin</span>
+          <span class="w-2 h-2 rounded-full bg-[#ffd600]"></span>
+        </div>
+        <p id="statI" class="text-lg sm:text-xl font-extrabold text-[#2c3e35] mt-1">0</p>
+      </button>
+      <button type="button" data-stat-filter="A" class="stat-card bg-white p-3 rounded-2xl border border-[#e2ece5] shadow-sm text-left transition hover:border-[#ff1744] active:scale-95">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-[#556b5f]">Alpa</span>
+          <span class="w-2 h-2 rounded-full bg-[#ff1744]"></span>
+        </div>
+        <p id="statA" class="text-lg sm:text-xl font-extrabold text-[#2c3e35] mt-1">0</p>
+      </button>
+    </section>
+
+    <!-- Step 2: List Peserta, Tambah & Hapus Anggota -->
+    <section class="bg-white p-5 rounded-3xl shadow-sm border border-[#e2ece5] space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#708a7b]">2. Daftar Hadir Anggota</h3>
+          <span class="text-xs font-extrabold bg-[#eaf1ec] text-[#2c3e35] px-2.5 py-0.5 rounded-full" id="totalPesertaLabel">0 peserta</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnToggleHapus" type="button" aria-pressed="false"
+            class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span id="btnToggleHapusText">Hapus</span>
+          </button>
+          <button id="btnToggleTambah" type="button" aria-expanded="false"
+            class="text-xs font-bold bg-[#2c3e35] hover:bg-[#1a2620] text-white px-3 py-1.5 rounded-xl transition active:scale-95">
+            + Anggota
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner Info Mode Hapus -->
+      <div id="bannerModeHapus" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-[11px] text-rose-900">
+        <span class="font-semibold">🗑️ <strong>Mode Hapus Aktif:</strong> Pilih anggota yang ingin dihapus permanen dari database.</span>
+        <button id="btnExitDeleteMode" type="button" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1 rounded-lg transition">
+          Selesai
+        </button>
+      </div>
+
+      <!-- Form Tambah Nama Baru (Collapsible) -->
+      <div id="panelTambahBaru" class="hidden bg-[#f9fbf9] p-4 rounded-2xl border border-[#d8e4dc] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#2c3e35]">+ Tambah Anggota Baru ke Sheets</span>
+          <button id="btnTutupTambah" type="button" class="text-xs text-[#708a7b] hover:text-[#2c3e35] font-bold px-1.5">✕</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="inputNamaBaru" placeholder="Nama Lengkap Anggota" autocomplete="off"
+            class="flex-1 min-w-0 border border-[#d8e4dc] rounded-xl px-3.5 py-2.5 text-xs bg-white text-[#2c3e35] font-medium focus:outline-none focus:border-[#2c3e35]" />
+          <div class="flex gap-2">
+            <select id="inputKelasBaru" aria-label="Pilih Kelas"
+              class="flex-1 sm:w-28 border border-[#d8e4dc] rounded-xl px-2.5 py-2.5 text-xs bg-white text-[#2c3e35] font-semibold focus:outline-none focus:border-[#2c3e35]">
+              <option value="X-A">X-A</option><option value="X-B">X-B</option><option value="X-C">X-C</option>
+              <option value="X-D">X-D</option><option value="X-E">X-E</option><option value="X-F">X-F</option>
+              <option value="X-G">X-G</option><option value="X-H">X-H</option><option value="X-I">X-I</option>
+              <option value="XI-A">XI-A</option><option value="XI-B">XI-B</option><option value="XI-C">XI-C</option>
+              <option value="XI-D">XI-D</option><option value="XI-E">XI-E</option><option value="XI-F">XI-F</option>
+              <option value="XI-G">XI-G</option><option value="XI-H">XI-H</option>
+              <option value="XII-A">XII-A</option><option value="XII-B">XII-B</option><option value="XII-C">XII-C</option>
+              <option value="XII-D">XII-D</option><option value="XII-E">XII-E</option><option value="XII-F">XII-F</option>
+              <option value="XII-G">XII-G</option><option value="XII-H">XII-H</option>
+            </select>
+            <button id="btnTambahPeserta" type="button"
+              class="bg-[#2c3e35] hover:bg-[#1a2620] text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition active:scale-95 shadow-sm">
+              Tambah
+            </button>
+          </div>
+        </div>
+        <div id="warningDouble" class="hidden text-[11px] text-amber-900 font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2">
+          <span id="warningDoubleText">⚠️ Nama ini sudah terdaftar di database!</span>
+          <button id="btnPaksaTambah" type="button" class="shrink-0 bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2.5 py-1 rounded-lg transition">
+            Tetap Tambah
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Pencarian & Filter Pills -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <input type="text" id="inputCariPeserta" placeholder="Cari nama atau kelas (mis. XI-A)..." autocomplete="off"
+            class="w-full border border-[#d8e4dc] rounded-2xl pl-9 pr-9 py-2.5 text-xs bg-[#f9fbf9] text-[#2c3e35] font-medium focus:outline-none focus:border-[#2c3e35] focus:bg-white transition" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#708a7b] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button id="btnClearSearch" type="button" aria-label="Hapus pencarian"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#708a7b] hover:text-[#2c3e35] bg-[#eaf1ec] w-5 h-5 rounded-full items-center justify-center">
+            ✕
+          </button>
+        </div>
+
+        <!-- Filter Chips: Status & Angkatan -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]" id="filterChipsContainer">
+          <button type="button" data-filter-status="ALL" class="chip-status px-3 py-1.5 rounded-xl font-bold bg-[#2c3e35] text-white shrink-0 transition">Semua</button>
+          <button type="button" data-filter-status="H" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Hadir</button>
+          <button type="button" data-filter-status="S" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Sakit</button>
+          <button type="button" data-filter-status="I" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Izin</button>
+          <button type="button" data-filter-status="A" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Alpa</button>
+          <button type="button" data-filter-status="L" class="chip-status px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Libur</button>
+          <span class="text-[#d8e4dc] mx-0.5">|</span>
+          <button type="button" data-filter-grade="ALL" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#eaf1ec] text-[#2c3e35] shrink-0 transition">Semua Kls</button>
+          <button type="button" data-filter-grade="X" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls X</button>
+          <button type="button" data-filter-grade="XI" class="chip-grade px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls XI</button>
+          <button type="button" data-filter-grade="XII" class="chip-grade hidden px-2.5 py-1.5 rounded-xl font-bold bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5] shrink-0 transition">Kls XII</button>
+        </div>
+      </div>
+
+      <!-- List Data Peserta -->
+      <div id="listAbsensi" class="divide-y divide-[#f0f4f1] mt-1"></div>
     </section>
 
   </main>
 
   <!-- Floating Bottom Action Bar -->
-  <div class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 shadow-lg z-30">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-      <div class="text-xs text-slate-600">
-        Target: <strong id="labelTargetKirim" class="text-slate-900">-</strong>
+  <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#d8e4dc] p-3.5 shadow-lg z-30">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="text-xs text-[#556b5f] leading-tight pl-1 min-w-0">
+        <div class="truncate">Target: <strong id="labelTargetKirim" class="text-[#2c3e35] font-bold">-</strong></div>
+        <div class="text-[11px] font-semibold text-emerald-700 mt-0.5 truncate" id="labelStatusBawah">Memuat ringkasan...</div>
       </div>
-      <button id="btnKirim" onclick="kirimKeSpreadsheet()" disabled
-        class="bg-emerald-600 disabled:bg-slate-300 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
-        Simpan ke Spreadsheet
+      <button id="btnKirim" type="button"
+        class="bg-[#2c3e35] hover:bg-[#1a2620] disabled:opacity-60 active:scale-95 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-3 rounded-2xl shadow-md transition shrink-0 flex items-center gap-2">
+        <span id="btnKirimText">Kirim ke Sheets</span>
+        <svg id="btnKirimIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
       </button>
     </div>
   </div>
 
+  <!-- Modal Konfirmasi Kirim Absensi -->
+  <div id="modalKonfirmasi" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+    class="fixed inset-0 bg-[#1a2620]/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-[#d8e4dc] space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#708a7b]">Konfirmasi Pengiriman</span>
+          <h4 id="modalTitle" class="text-base font-extrabold text-[#2c3e35] mt-0.5">Kirim Data Absensi?</h4>
+        </div>
+        <button id="btnBatalModal" type="button" class="text-xs font-bold text-[#708a7b] hover:text-[#2c3e35] bg-[#f0f4f1] w-7 h-7 rounded-full">✕</button>
+      </div>
+
+      <div class="bg-[#f9fbf9] border border-[#e2ece5] rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-[#556b5f]">Jadwal Target</span>
+          <strong id="modalTargetText" class="text-[#2c3e35]">-</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#556b5f]">Total Dicatat</span>
+          <strong id="modalTotalText" class="text-[#2c3e35]">-</strong>
+        </div>
+        <div id="modalStatsGrid" class="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#e2ece5] text-center">
+          <div class="bg-emerald-50 text-emerald-800 rounded-xl py-1.5 font-bold">H: <span id="modalH">0</span></div>
+          <div class="bg-cyan-50 text-cyan-800 rounded-xl py-1.5 font-bold">S: <span id="modalS">0</span></div>
+          <div class="bg-amber-50 text-amber-800 rounded-xl py-1.5 font-bold">I: <span id="modalI">0</span></div>
+          <div class="bg-rose-50 text-rose-800 rounded-xl py-1.5 font-bold">A: <span id="modalA">0</span></div>
+        </div>
+        <div id="modalLiburInfo" class="hidden pt-2 border-t border-[#e2ece5]">
+          <div class="bg-[#666666] text-white rounded-xl p-3 text-[11px] leading-relaxed font-medium">
+            🏖️ <strong>LIBUR:</strong> Seluruh anggota pada kolom ini akan dikosongkan dan diwarnai <strong>Abu-abu tua 3</strong> di Google Sheets.
+          </div>
+        </div>
+      </div>
+
+      <div id="modalCatatanList" class="hidden max-h-36 overflow-y-auto text-[11px] bg-[#f9fbf9] border border-[#e2ece5] rounded-2xl p-3 space-y-1 text-[#4a5f53]"></div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button id="btnCancelKirim" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-[#f0f4f1] hover:bg-[#e2ece5] text-[#2c3e35] transition">
+          Cek Lagi
+        </button>
+        <button id="btnConfirmKirim" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-[#2c3e35] hover:bg-[#1a2620] text-white shadow-md transition active:scale-95">
+          Ya, Kirim Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Anggota Permanen -->
+  <div id="modalHapus" role="dialog" aria-modal="true" aria-labelledby="modalHapusTitle"
+    class="fixed inset-0 bg-[#1a2620]/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-rose-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Hapus Data Anggota</span>
+            <h4 id="modalHapusTitle" class="text-base font-extrabold text-[#2c3e35]">Hapus dari Database?</h4>
+          </div>
+        </div>
+        <button id="btnBatalModalHapus" type="button" class="text-xs font-bold text-[#708a7b] hover:text-[#2c3e35] bg-[#f0f4f1] w-7 h-7 rounded-full">✕</button>
+      </div>
+
+      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-1">
+        <p class="text-sm font-extrabold text-[#2c3e35]" id="modalHapusNama">-</p>
+        <p class="text-xs font-semibold text-[#556b5f]" id="modalHapusKelas">-</p>
+        <p class="text-[11px] text-rose-800 pt-2 leading-relaxed">
+          Baris anggota ini akan <strong>dihapus permanen</strong> dari Google Sheets dan nomor urut otomatis dirapikan kembali.
+        </p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button id="btnCancelHapus" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-[#f0f4f1] hover:bg-[#e2ece5] text-[#2c3e35] transition">
+          Batal
+        </button>
+        <button id="btnConfirmHapus" type="button" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white shadow-md transition active:scale-95">
+          <span id="btnConfirmHapusText">Ya, Hapus Permanen</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notifikasi -->
-  <div id="toast" class="fixed top-16 inset-x-4 max-w-md mx-auto bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl hidden z-50 text-center"></div>
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed top-16 inset-x-4 max-w-md mx-auto bg-[#2c3e35] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden z-50 border border-[#4a5f53] flex items-center justify-between gap-3">
+    <span id="toastMsg" class="leading-snug"></span>
+    <button id="toastAction" type="button" class="hidden shrink-0 bg-white/15 hover:bg-white/25 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition"></button>
+  </div>
 
   <script>
     // ==========================================
     // KONFIGURASI API GOOGLE APPS SCRIPT
     // ==========================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycby1iojbdCfPJX1zFeU-gP4uJkqsn2SL_A8_a3ypL3fOaWBkc-S9JtfkuAkgabXHo5n0gg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzEiGT585q1Y12ktnL_N3fbwQKjsZwfXk56FTdax1Zrnu5vIfoPtysP_GSr6NfF94LZcA/exec';
     const API_TOKEN = 'PRAMUKA_58_SECRET_2026';
+    const CACHE_DB_KEY = 'pramuka58_db_manual_v11';
+    const DRAFT_PREFIX = 'pramuka58_draft_v1_';
+    const HIDE_XII_KEY = 'pramuka58_hide_xii_v1';
+    const CACHE_TTL = 5 * 60 * 1000;
+    const REQUEST_TIMEOUT = 15000;
 
-    // State Aplikasi
+    const STATUS_STYLES = {
+      H: 'bg-[#00c853] text-white shadow-sm',
+      S: 'bg-[#00bcd4] text-white shadow-sm',
+      I: 'bg-[#ffd600] text-[#1a2620] shadow-sm',
+      A: 'bg-[#ff1744] text-white shadow-sm',
+      L: 'bg-[#666666] text-white shadow-sm'
+    };
+    const INACTIVE_BTN_STYLE = 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]';
+    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
     let rawJadwal = [];
     let rawPeserta = [];
-    let pesertaAktif = [];
-    let statusMap = {};      // { noPeserta: 'H' | 'A' | 'I' | 'S' }
-    let inkScoreMap = {};    // { noPeserta: 4.2 }
-    let loadedImage = null;
+    let absensiData = [];
+    let searchQuery = '';
+    let filterStatus = 'ALL';
+    let filterGrade = 'ALL';
+    let hideKelasXII = true;
+    let isUserManualOverride = false;
+    let isDeleteMode = false;
+    let pendingDeleteIdx = null;
+    let isLoading = false;
+    let isSubmitting = false;
+    let isDeleting = false;
+    let hasUnsavedChanges = false;
+    let searchDebounceTimer = null;
+    const els = {};
 
-    // Inisialisasi saat halaman dibuka
     window.addEventListener('DOMContentLoaded', () => {
-      muatDataAwal();
-      document.getElementById('inputFoto').addEventListener('change', handleUploadFoto);
-      document.getElementById('selectBulan').addEventListener('change', updateDropdownMinggu);
-      document.getElementById('selectMinggu').addEventListener('change', filterPesertaAktif);
+      [
+        'statusKoneksi', 'statusDot', 'selectBulan', 'selectMinggu', 'badgeAutoDetect',
+        'infoPesertaAktif', 'btnToggleKelasXII', 'labelTargetKirim', 'totalPesertaLabel', 'draftBadge',
+        'listAbsensi', 'inputNamaBaru', 'inputKelasBaru', 'inputCariPeserta', 'btnClearSearch',
+        'warningDouble', 'warningDoubleText', 'btnPaksaTambah',
+        'btnRefresh', 'refreshIcon', 'btnSetHadir', 'btnSetLibur', 'btnSetLiburText',
+        'bannerLiburAktif', 'btnBatalLibur',
+        'btnToggleHapus', 'btnToggleHapusText', 'bannerModeHapus', 'btnExitDeleteMode',
+        'btnToggleTambah', 'btnTutupTambah', 'panelTambahBaru',
+        'btnTambahPeserta', 'btnKirim', 'btnKirimText', 'btnKirimIcon', 'labelStatusBawah',
+        'statH', 'statS', 'statI', 'statA',
+        'modalKonfirmasi', 'modalTitle', 'btnBatalModal', 'btnCancelKirim', 'btnConfirmKirim',
+        'modalTargetText', 'modalTotalText', 'modalStatsGrid', 'modalLiburInfo',
+        'modalH', 'modalS', 'modalI', 'modalA', 'modalCatatanList',
+        'modalHapus', 'btnBatalModalHapus', 'btnCancelHapus', 'btnConfirmHapus', 'btnConfirmHapusText',
+        'modalHapusNama', 'modalHapusKelas',
+        'toast', 'toastMsg', 'toastAction'
+      ].forEach(id => { els[id] = document.getElementById(id); });
+
+      try {
+        const savedHideXII = localStorage.getItem(HIDE_XII_KEY);
+        hideKelasXII = savedHideXII === null ? true : savedHideXII === '1';
+      } catch {}
+
+      updateToggleKelasXIIUI();
+      renderSkeleton();
+
+      els.btnRefresh.addEventListener('click', () => {
+        if (hasUnsavedChanges && !confirm('Ada perubahan yang belum dikirim ke Sheets. Tetap muat ulang database?')) return;
+        muatDataAwal(true);
+      });
+
+      els.btnToggleKelasXII.addEventListener('click', () => {
+        hideKelasXII = !hideKelasXII;
+        try {
+          localStorage.setItem(HIDE_XII_KEY, hideKelasXII ? '1' : '0');
+        } catch {}
+        buildListAbsensi();
+        showToast(hideKelasXII
+          ? 'Anggota Kelas XII (Purna) disembunyikan.'
+          : 'Anggota Kelas XII ditampilkan kembali.');
+      });
+
+      els.badgeAutoDetect.addEventListener('click', () => {
+        if (!isUserManualOverride) return;
+        isUserManualOverride = false;
+        els.badgeAutoDetect.textContent = '✨ Auto-Detected';
+        els.badgeAutoDetect.className = 'text-[10px] bg-[#eaf1ec] text-[#2c3e35] font-bold px-3 py-1 rounded-full ring-1 ring-[#d8e4dc] transition';
+        const bulanUnik = [...new Set(rawJadwal.map(j => j.bulan).filter(Boolean))];
+        autoDetectJadwal(bulanUnik);
+        showToast('Jadwal kembali ke mode Auto-Detect.');
+      });
+
+      els.btnSetHadir.addEventListener('click', () => setSemuaStatus('H'));
+      els.btnSetLibur.addEventListener('click', () => setSemuaStatus('L'));
+      els.btnBatalLibur.addEventListener('click', () => setSemuaStatus('H'));
+
+      // Toggle Panel Tambah & Mode Hapus
+      els.btnToggleTambah.addEventListener('click', () => {
+        if (isDeleteMode) toggleDeleteMode(false);
+        togglePanelTambah();
+      });
+      els.btnTutupTambah.addEventListener('click', () => togglePanelTambah(false));
+
+      els.btnToggleHapus.addEventListener('click', () => {
+        togglePanelTambah(false);
+        toggleDeleteMode();
+      });
+      els.btnExitDeleteMode.addEventListener('click', () => toggleDeleteMode(false));
+
+      els.btnTambahPeserta.addEventListener('click', () => tambahPesertaBaru(false));
+      els.btnPaksaTambah.addEventListener('click', () => tambahPesertaBaru(true));
+
+      // Modal Kirim Absensi
+      els.btnKirim.addEventListener('click', bukaModalKonfirmasi);
+      els.btnBatalModal.addEventListener('click', tutupModalKonfirmasi);
+      els.btnCancelKirim.addEventListener('click', tutupModalKonfirmasi);
+      els.btnConfirmKirim.addEventListener('click', () => {
+        tutupModalKonfirmasi();
+        kirimKeSpreadsheet();
+      });
+      els.modalKonfirmasi.addEventListener('click', e => {
+        if (e.target === els.modalKonfirmasi) tutupModalKonfirmasi();
+      });
+
+      // Modal Hapus Anggota
+      els.btnBatalModalHapus.addEventListener('click', tutupModalHapus);
+      els.btnCancelHapus.addEventListener('click', tutupModalHapus);
+      els.btnConfirmHapus.addEventListener('click', eksekusiHapusAnggota);
+      els.modalHapus.addEventListener('click', e => {
+        if (e.target === els.modalHapus && !isDeleting) tutupModalHapus();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          tutupModalKonfirmasi();
+          if (!isDeleting) tutupModalHapus();
+        }
+      });
+
+      els.inputNamaBaru.addEventListener('input', e => cekNamaDouble(e.target.value));
+      els.inputNamaBaru.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          tambahPesertaBaru(false);
+        }
+      });
+
+      els.inputCariPeserta.addEventListener('input', e => {
+        const rawVal = e.target.value;
+        els.btnClearSearch.classList.toggle('hidden', rawVal.length === 0);
+        els.btnClearSearch.classList.toggle('flex', rawVal.length > 0);
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          searchQuery = normalizeText(rawVal);
+          renderList();
+        }, 120);
+      });
+
+      els.btnClearSearch.addEventListener('click', () => {
+        els.inputCariPeserta.value = '';
+        searchQuery = '';
+        els.btnClearSearch.classList.add('hidden');
+        els.btnClearSearch.classList.remove('flex');
+        renderList();
+        els.inputCariPeserta.focus();
+      });
+
+      // Filter status & angkatan chips
+      document.getElementById('filterChipsContainer').addEventListener('click', e => {
+        const statusChip = e.target.closest('[data-filter-status]');
+        if (statusChip) {
+          filterStatus = statusChip.dataset.filterStatus;
+          updateFilterChipsUI();
+          renderList();
+          return;
+        }
+        const gradeChip = e.target.closest('[data-filter-grade]');
+        if (gradeChip) {
+          filterGrade = gradeChip.dataset.filterGrade;
+          updateFilterChipsUI();
+          renderList();
+        }
+      });
+
+      // Stat cards shortcut filter
+      document.querySelectorAll('[data-stat-filter]').forEach(card => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.statFilter;
+          filterStatus = (filterStatus === target) ? 'ALL' : target;
+          updateFilterChipsUI();
+          renderList();
+        });
+      });
+
+      // Event delegation untuk tombol status, hapus baru, & hapus anggota DB
+      els.listAbsensi.addEventListener('click', e => {
+        const statusBtn = e.target.closest('[data-action="status"]');
+        if (statusBtn) {
+          ubahStatus(Number(statusBtn.dataset.index), statusBtn.dataset.status);
+          return;
+        }
+        const removeNewBtn = e.target.closest('[data-action="remove-new"]');
+        if (removeNewBtn) {
+          hapusPesertaBaru(Number(removeNewBtn.dataset.index));
+          return;
+        }
+        const deleteMemberBtn = e.target.closest('[data-action="delete-member"]');
+        if (deleteMemberBtn) {
+          const idx = Number(deleteMemberBtn.dataset.index);
+          const item = absensiData[idx];
+          if (!item) return;
+          if (item.isNew) {
+            hapusPesertaBaru(idx);
+          } else {
+            bukaModalHapus(idx);
+          }
+        }
+      });
+
+      els.selectBulan.addEventListener('change', () => {
+        setManualMode();
+        updateDropdownMinggu();
+      });
+
+      els.selectMinggu.addEventListener('change', () => {
+        setManualMode();
+        buildListAbsensi();
+      });
+
+      window.addEventListener('beforeunload', e => {
+        if (hasUnsavedChanges && !isSubmitting) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      muatDataAwal(false);
     });
 
-    function showToast(msg, duration = 3500) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+    function getGrade(kelas) {
+      const clean = String(kelas || '').trim().toUpperCase();
+      const token = clean.split(/[\s\-_/]+/)[0];
+      if (token === '12') return 'XII';
+      if (token === '11') return 'XI';
+      if (token === '10') return 'X';
+      return token;
     }
 
-    // 1. Tarik Data Struktur Kolom & Daftar Peserta dari Google Sheets
-    async function muatDataAwal() {
-      const statusEl = document.getElementById('statusKoneksi');
-      statusEl.textContent = 'Menyinkronkan data dari Sheets...';
-      try {
-        const res = await fetch(`${API_URL}?token=${encodeURIComponent(API_TOKEN)}`);
-        const data = await res.json();
+    function updateToggleKelasXIIUI() {
+      if (!els.btnToggleKelasXII) return;
+      const jumlahXII = rawPeserta.filter(p => getGrade(p.kelas) === 'XII').length;
+      const countLabel = jumlahXII > 0 ? ` (${jumlahXII})` : '';
 
-        if (data.status !== 'success') {
-          throw new Error(data.message || 'Gagal memuat data.');
-        }
-
-        rawJadwal = data.jadwal || [];
-        rawPeserta = data.peserta || [];
-
-        isiDropdownBulan();
-        statusEl.textContent = `Terhubung: ${data.sheetName}`;
-        document.getElementById('btnKirim').disabled = false;
-      } catch (err) {
-        statusEl.textContent = 'Gagal terhubung ke Spreadsheet';
-        showToast('Error: ' + err.message, 5000);
+      if (hideKelasXII) {
+        els.btnToggleKelasXII.textContent = `🙈 Kls XII Disembunyikan${countLabel}`;
+        els.btnToggleKelasXII.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+      } else {
+        els.btnToggleKelasXII.textContent = `👁️ Kls XII Ditampilkan${countLabel}`;
+        els.btnToggleKelasXII.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl border transition active:scale-95 bg-[#eaf1ec] text-[#2c3e35] border-[#d8e4dc] hover:bg-[#dce8e0]';
       }
+
+      const chipXII = document.querySelector('[data-filter-grade="XII"]');
+      if (chipXII) {
+        chipXII.classList.toggle('hidden', hideKelasXII);
+      }
+      if (hideKelasXII && filterGrade === 'XII') {
+        filterGrade = 'ALL';
+        updateFilterChipsUI();
+      }
+    }
+
+    function isSemuaLibur() {
+      return absensiData.length > 0 && absensiData.every(item => item.status === 'L');
+    }
+
+    function togglePanelTambah(forceState) {
+      const isHidden = els.panelTambahBaru.classList.contains('hidden');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+      els.panelTambahBaru.classList.toggle('hidden', !shouldShow);
+      els.btnToggleTambah.setAttribute('aria-expanded', String(shouldShow));
+      if (shouldShow) els.inputNamaBaru.focus();
+    }
+
+    function toggleDeleteMode(forceState) {
+      isDeleteMode = typeof forceState === 'boolean' ? forceState : !isDeleteMode;
+      els.btnToggleHapus.setAttribute('aria-pressed', String(isDeleteMode));
+      els.bannerModeHapus.classList.toggle('hidden', !isDeleteMode);
+      els.btnToggleHapusText.textContent = isDeleteMode ? 'Selesai' : 'Hapus';
+
+      els.btnToggleHapus.className = isDeleteMode
+        ? 'text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1 shadow-sm'
+        : 'text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl transition active:scale-95 flex items-center gap-1';
+
+      renderList();
+    }
+
+    function updateFilterChipsUI() {
+      document.querySelectorAll('.chip-status').forEach(btn => {
+        const active = btn.dataset.filterStatus === filterStatus;
+        btn.className = `chip-status px-2.5 py-1.5 rounded-xl font-bold shrink-0 transition ${active ? 'bg-[#2c3e35] text-white' : 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]'}`;
+      });
+      document.querySelectorAll('.chip-grade').forEach(btn => {
+        const active = btn.dataset.filterGrade === filterGrade;
+        const hiddenClass = (btn.dataset.filterGrade === 'XII' && hideKelasXII) ? 'hidden ' : '';
+        btn.className = `chip-grade ${hiddenClass}px-2.5 py-1.5 rounded-xl font-bold shrink-0 transition ${active ? 'bg-[#2c3e35] text-white' : 'bg-[#f0f4f1] text-[#4a5f53] hover:bg-[#e2ece5]'}`;
+      });
+    }
+
+    function renderSkeleton() {
+      els.listAbsensi.innerHTML = Array.from({ length: 6 }).map(() => `
+        <div class="py-3.5 flex items-center justify-between gap-3 animate-pulse">
+          <div class="space-y-2 flex-1">
+            <div class="h-3.5 bg-[#e2ece5] rounded-full w-40"></div>
+            <div class="h-2.5 bg-[#f0f4f1] rounded-full w-16 ml-4"></div>
+          </div>
+          <div class="flex gap-1.5">
+            <div class="w-8 h-8 rounded-xl bg-[#f0f4f1]"></div>
+            <div class="w-8 h-8 rounded-xl bg-[#f0f4f1]"></div>
+            <div class="w-8 h-8 rounded-xl bg-[#f0f4f1]"></div>
+            <div class="w-8 h-8 rounded-xl bg-[#f0f4f1]"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setManualMode() {
+      isUserManualOverride = true;
+      els.badgeAutoDetect.textContent = '🛠️ Manual (Klik untuk Auto)';
+      els.badgeAutoDetect.className = 'text-[10px] bg-amber-100 text-amber-900 font-bold px-3 py-1 rounded-full ring-1 ring-amber-300 transition';
+    }
+
+    function setConnectionStatus(text, state = 'live') {
+      els.statusKoneksi.textContent = text;
+      const dotColors = {
+        live: 'bg-emerald-500',
+        cache: 'bg-amber-400',
+        syncing: 'bg-amber-400 animate-pulse',
+        error: 'bg-rose-500'
+      };
+      els.statusDot.className = `w-2 h-2 rounded-full shrink-0 ${dotColors[state] || dotColors.cache}`;
+    }
+
+    function showToast(msg, options = {}) {
+      const { duration = 3500, actionLabel = '', onAction = null } = typeof options === 'number'
+        ? { duration: options }
+        : options;
+
+      els.toastMsg.textContent = msg;
+      if (actionLabel && typeof onAction === 'function') {
+        els.toastAction.textContent = actionLabel;
+        els.toastAction.classList.remove('hidden');
+        els.toastAction.onclick = () => {
+          onAction();
+          els.toast.classList.add('hidden');
+        };
+      } else {
+        els.toastAction.classList.add('hidden');
+        els.toastAction.onclick = null;
+      }
+
+      els.toast.classList.remove('hidden');
+      clearTimeout(els.toast._timer);
+      els.toast._timer = setTimeout(() => els.toast.classList.add('hidden'), duration);
+    }
+
+    async function muatDataAwal(forceRefresh = false) {
+      if (isLoading) return;
+      const cached = bacaCache();
+
+      if (cached && !forceRefresh) {
+        terapkanDataKeUI(cached.data, cached.stale ? 'Cache • menyinkronkan...' : 'Cache', cached.stale ? 'syncing' : 'cache');
+        if (!cached.stale) return;
+      } else {
+        setConnectionStatus('Menyinkronkan ke Sheets...', 'syncing');
+      }
+
+      isLoading = true;
+      els.btnRefresh.disabled = true;
+      els.refreshIcon.classList.add('animate-spin');
+
+      try {
+        const res = await fetchWithTimeout(`${API_URL}?token=${encodeURIComponent(API_TOKEN)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat DB.');
+
+        simpanCache(data);
+        terapkanDataKeUI(data, 'Live Sync', 'live');
+        if (forceRefresh) showToast('Database berhasil diperbarui!');
+      } catch (err) {
+        if (!cached) {
+          setConnectionStatus('Gagal terhubung ke Spreadsheet', 'error');
+        } else {
+          setConnectionStatus(`${cached.data.sheetName || 'Database'} (Offline Cache)`, 'cache');
+        }
+        showToast('Error DB: ' + err.message, 5000);
+      } finally {
+        isLoading = false;
+        els.btnRefresh.disabled = false;
+        els.refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function terapkanDataKeUI(data, sumberLabel, connState = 'live') {
+      rawJadwal = Array.isArray(data.jadwal) ? data.jadwal : [];
+      rawPeserta = Array.isArray(data.peserta) ? data.peserta : [];
+      updateToggleKelasXIIUI();
+      isiDropdownBulan();
+      setConnectionStatus(`${data.sheetName || 'Database'} (${sumberLabel})`, connState);
     }
 
     function isiDropdownBulan() {
-      const selectBulan = document.getElementById('selectBulan');
-      const bulanUnik = [...new Set(rawJadwal.map(j => j.bulan))];
-      selectBulan.innerHTML = bulanUnik.map(b => `<option value="${b}">${b}</option>`).join('');
+      const bulanUnik = [...new Set(rawJadwal.map(j => j.bulan).filter(Boolean))];
+      const prevBulan = els.selectBulan.value;
+      els.selectBulan.innerHTML = bulanUnik
+        .map(b => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`)
+        .join('');
 
-      // Otomatis pilih November jika ada
-      if (bulanUnik.includes('November')) {
-        selectBulan.value = 'November';
-      } else if (bulanUnik.includes('November 2026')) {
-        selectBulan.value = 'November 2026';
+      if (!isUserManualOverride) {
+        autoDetectJadwal(bulanUnik);
+      } else {
+        if (prevBulan && bulanUnik.includes(prevBulan)) els.selectBulan.value = prevBulan;
+        updateDropdownMinggu();
       }
+    }
+
+    function autoDetectJadwal(bulanUnik) {
+      const now = new Date();
+      const bulanIniNama = MONTH_NAMES[now.getMonth()];
+      const tahunIni = now.getFullYear();
+      const targetBulanFull = `${bulanIniNama} ${tahunIni}`;
+
+      if (bulanUnik.includes(targetBulanFull)) {
+        els.selectBulan.value = targetBulanFull;
+      } else if (bulanUnik.includes(bulanIniNama)) {
+        els.selectBulan.value = bulanIniNama;
+      }
+
       updateDropdownMinggu();
+
+      const perkiraanMinggu = Math.min(Math.ceil(now.getDate() / 7), 4);
+      const selectMinggu = els.selectMinggu;
+      for (let i = 0; i < selectMinggu.options.length; i++) {
+        if (Number(selectMinggu.options[i].value) === perkiraanMinggu) {
+          selectMinggu.selectedIndex = i;
+          break;
+        }
+      }
+      buildListAbsensi();
     }
 
     function updateDropdownMinggu() {
-      const bulanTerpilih = document.getElementById('selectBulan').value;
-      const selectMinggu = document.getElementById('selectMinggu');
+      const bulanTerpilih = els.selectBulan.value;
+      const selectMinggu = els.selectMinggu;
+      const prev = selectMinggu.value;
       const mingguList = rawJadwal.filter(j => j.bulan === bulanTerpilih);
 
       selectMinggu.innerHTML = mingguList
-        .map(m => `<option value="${m.minggu}" data-col="${m.colIndex}">Minggu ke-${m.minggu} (Kolom ${m.colLetter})</option>`)
+        .map(m => {
+          const liburTag = m.isLibur ? ' • LIBUR' : '';
+          return `<option value="${m.minggu}" data-col="${m.colIndex}" data-letter="${m.colLetter}" data-libur="${m.isLibur ? '1' : '0'}">Minggu ke-${m.minggu} (Kolom ${m.colLetter})${liburTag}</option>`;
+        })
         .join('');
 
-      filterPesertaAktif();
+      if (prev && mingguList.some(m => String(m.minggu) === prev)) selectMinggu.value = prev;
+      buildListAbsensi();
     }
 
-    function filterPesertaAktif() {
-      const bulan = document.getElementById('selectBulan').value;
-      const selectMinggu = document.getElementById('selectMinggu');
+    function cekNamaDouble(val) {
+      const query = normalizeText(val);
+      if (!query) {
+        els.warningDouble.classList.add('hidden');
+        return null;
+      }
+      const match = rawPeserta.find(p => normalizeText(p.nama) === query)
+        || absensiData.find(p => normalizeText(p.nama) === query);
+
+      if (match) {
+        els.warningDoubleText.textContent = `⚠️ "${match.nama}" (${match.kelas}) sudah terdaftar!`;
+        els.warningDouble.classList.remove('hidden');
+      } else {
+        els.warningDouble.classList.add('hidden');
+      }
+      return match || null;
+    }
+
+    function buildListAbsensi() {
+      const bulan = els.selectBulan.value;
+      const selectMinggu = els.selectMinggu;
       const minggu = Number(selectMinggu.value);
-      const selectedOption = selectMinggu.options[selectMinggu.selectedIndex];
-      const colIndex = selectedOption ? Number(selectedOption.dataset.col) : null;
+      const opt = selectMinggu.options[selectMinggu.selectedIndex];
+      const colIndex = opt ? Number(opt.dataset.col) : null;
+      const colLetter = opt ? (opt.dataset.letter || '') : '';
+      const serverIsLibur = opt ? opt.dataset.libur === '1' : false;
 
-      document.getElementById('labelTargetKirim').textContent = `${bulan} - M${minggu}`;
+      els.labelTargetKirim.textContent = colLetter
+        ? `${bulan || '-'} • M${minggu || '-'} (Kolom ${colLetter})`
+        : `${bulan || '-'} • M${minggu || '-'}`;
 
-      // Saring peserta yang TIDAK berstatus ~PURNA~ di kolom target
-      pesertaAktif = rawPeserta.filter(p => !p.purnaCols.includes(colIndex));
+      const dbAktif = rawPeserta.filter(p => {
+        if (Array.isArray(p.purnaCols) && p.purnaCols.includes(colIndex)) return false;
+        if (hideKelasXII && getGrade(p.kelas) === 'XII') return false;
+        return true;
+      });
+      els.infoPesertaAktif.textContent = `Peserta aktif: ${dbAktif.length} anggota`;
+      updateToggleKelasXIIUI();
 
-      // Set default status 'A' untuk peserta yang belum punya status
-      pesertaAktif.forEach(p => {
-        if (!statusMap[p.no]) statusMap[p.no] = 'A';
+      const savedDraft = muatDraft(bulan, minggu);
+      const statusMap = savedDraft?.statuses || {};
+      const draftNewMembers = Array.isArray(savedDraft?.newMembers) ? savedDraft.newMembers : [];
+      const defaultStatus = !savedDraft && serverIsLibur ? 'L' : 'H';
+
+      absensiData = dbAktif.map(p => ({
+        rowIndex: p.rowIndex,
+        nama: p.nama,
+        kelas: p.kelas,
+        status: statusMap[p.rowIndex] || defaultStatus,
+        isNew: false
+      }));
+
+      draftNewMembers.forEach(nm => {
+        absensiData.push({
+          rowIndex: null,
+          nama: nm.nama,
+          kelas: nm.kelas,
+          status: nm.status || defaultStatus,
+          isNew: true
+        });
       });
 
-      document.getElementById('infoPesertaAktif').textContent =
-        `Peserta aktif pada kolom ini: ${pesertaAktif.length} orang (Peserta ~PURNA~ otomatis dilewati).`;
-
-      renderDaftarPeserta();
-      if (loadedImage) prosesDeteksiTinta();
+      hasUnsavedChanges = Boolean(savedDraft);
+      updateDraftIndicator();
+      renderList();
     }
 
-    // 2. Tangani Input Gambar dari Kamera / Galeri
-    function handleUploadFoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-          loadedImage = img;
-          document.getElementById('areaKalibrasi').classList.remove('hidden');
-          prosesDeteksiTinta();
-          showToast('Foto dimuat! Sesuaikan slider hijau agar pas dengan kolom TTD.');
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
+    function updateDraftIndicator() {
+      els.draftBadge.classList.toggle('hidden', !hasUnsavedChanges);
     }
 
-    function resetKalibrasi() {
-      document.getElementById('rangeTop').value = 10;
-      document.getElementById('rangeBottom').value = 92;
-      document.getElementById('rangeLeft').value = 65;
-      document.getElementById('rangeRight').value = 95;
-      document.getElementById('rangeDarkness').value = 135;
-      document.getElementById('rangeMinInk').value = 2.5;
-      prosesDeteksiTinta();
-    }
+    function updateSummaryBar() {
+      const total = absensiData.length;
+      const allLibur = isSemuaLibur();
+      els.totalPesertaLabel.textContent = `${total} peserta`;
 
-    // 3. Mesin Deteksi Kepadatan Tinta TTD (Client-Side HTML5 Canvas)
-    function prosesDeteksiTinta() {
-      if (!loadedImage || pesertaAktif.length === 0) return;
+      // Tampilkan/sembunyikan banner libur & ubah gaya tombol Set Libur
+      els.bannerLiburAktif.classList.toggle('hidden', !allLibur);
+      els.btnSetLiburText.textContent = allLibur ? 'Libur Aktif ✓' : 'Set Libur';
 
-      const topPct = Number(document.getElementById('rangeTop').value);
-      const bottomPct = Number(document.getElementById('rangeBottom').value);
-      const leftPct = Number(document.getElementById('rangeLeft').value);
-      const rightPct = Number(document.getElementById('rangeRight').value);
-      const darknessThreshold = Number(document.getElementById('rangeDarkness').value);
-      const minInkPct = Number(document.getElementById('rangeMinInk').value);
+      const summary = { H: 0, S: 0, I: 0, A: 0, L: 0 };
+      for (const item of absensiData) {
+        if (summary[item.status] !== undefined) summary[item.status]++;
+      }
 
-      // Update label angka slider
-      document.getElementById('valTop').textContent = topPct + '%';
-      document.getElementById('valBottom').textContent = bottomPct + '%';
-      document.getElementById('valLeft').textContent = leftPct + '%';
-      document.getElementById('valRight').textContent = rightPct + '%';
-      document.getElementById('valDarkness').textContent = darknessThreshold;
-      document.getElementById('valMinInk').textContent = minInkPct + '%';
+      els.statH.textContent = summary.H;
+      els.statS.textContent = summary.S;
+      els.statI.textContent = summary.I;
+      els.statA.textContent = summary.A;
 
-      const canvas = document.getElementById('canvasPreview');
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-      // Resize lebar maksimal 900px agar ringan dan cepat di HP
-      const maxWidth = 900;
-      const scale = loadedImage.width > maxWidth ? maxWidth / loadedImage.width : 1;
-      canvas.width = Math.round(loadedImage.width * scale);
-      canvas.height = Math.round(loadedImage.height * scale);
-
-      // Gambar foto asli ke canvas
-      ctx.drawImage(loadedImage, 0, 0, canvas.width, canvas.height);
-
-      // Hitung area bounding box total kolom TTD
-      const areaX = Math.round((leftPct / 100) * canvas.width);
-      const areaY = Math.round((topPct / 100) * canvas.height);
-      const areaW = Math.max(10, Math.round(((rightPct - leftPct) / 100) * canvas.width));
-      const areaH = Math.max(10, Math.round(((bottomPct - topPct) / 100) * canvas.height));
-
-      const totalRows = pesertaAktif.length;
-      const rowHeight = areaH / totalRows;
-
-      pesertaAktif.forEach((p, idx) => {
-        const boxY = Math.round(areaY + idx * rowHeight);
-        const boxH = Math.max(4, Math.round(rowHeight));
-
-        // Padding dalam 12% agar garis horizontal/vertikal tabel tidak ikut terhitung sebagai tinta TTD
-        const padX = Math.round(areaW * 0.12);
-        const padY = Math.round(boxH * 0.15);
-        const sampleX = areaX + padX;
-        const sampleY = boxY + padY;
-        const sampleW = Math.max(2, areaW - padX * 2);
-        const sampleH = Math.max(2, boxH - padY * 2);
-
-        const imgData = ctx.getImageData(sampleX, sampleY, sampleW, sampleH).data;
-        let darkPixels = 0;
-        const totalPixels = sampleW * sampleH;
-
-        for (let i = 0; i < imgData.length; i += 4) {
-          const r = imgData[i];
-          const g = imgData[i + 1];
-          const b = imgData[i + 2];
-          // Konversi luminance grayscale
-          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (gray < darknessThreshold) {
-            darkPixels++;
-          }
-        }
-
-        const inkRatio = (darkPixels / totalPixels) * 100;
-        inkScoreMap[p.no] = inkRatio.toFixed(1);
-
-        const isHadir = inkRatio >= minInkPct;
-        statusMap[p.no] = isHadir ? 'H' : 'A';
-
-        // Gambar visual kotak hasil deteksi di atas foto
-        ctx.strokeStyle = isHadir ? '#22c55e' : '#ef4444';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(areaX, boxY, areaW, boxH);
-
-        // Label nomor & status di samping kiri kotak
-        ctx.fillStyle = isHadir ? 'rgba(22, 163, 74, 0.85)' : 'rgba(220, 38, 38, 0.85)';
-        ctx.fillRect(areaX - 36, boxY + 1, 34, Math.max(12, boxH - 2));
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(`${p.no}.${isHadir ? 'H' : 'A'}`, areaX - 33, boxY + Math.min(13, boxH - 3));
-      });
-
-      renderDaftarPeserta();
-    }
-
-    // 4. Render Daftar Peserta & Tombol Koreksi Manual (H / A / I / S)
-    function renderDaftarPeserta() {
-      const container = document.getElementById('listPesertaContainer');
-      if (pesertaAktif.length === 0) {
-        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Tidak ada peserta aktif.</p>';
+      if (total === 0) {
+        els.labelStatusBawah.textContent = 'Belum ada peserta';
+        els.labelStatusBawah.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5 truncate';
+        els.btnKirimText.textContent = 'Kirim ke Sheets';
         return;
       }
 
-      let countH = 0, countA = 0, countIS = 0;
+      if (allLibur) {
+        els.labelStatusBawah.textContent = `🏖️ LIBUR (${total} anggota • Abu-abu tua 3)`;
+        els.labelStatusBawah.className = 'text-[11px] font-bold text-[#555555] mt-0.5 truncate';
+        els.btnKirimText.textContent = 'Kirim Libur';
+        return;
+      }
 
-      container.innerHTML = pesertaAktif.map(p => {
-        const st = statusMap[p.no] || 'A';
-        if (st === 'H') countH++;
-        else if (st === 'A') countA++;
-        else countIS++;
+      els.btnKirimText.textContent = 'Kirim ke Sheets';
+      els.labelStatusBawah.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5 truncate';
+      const persenHadir = Math.round((summary.H / total) * 100);
+      const liburPart = summary.L > 0 ? ` • L ${summary.L}` : '';
+      els.labelStatusBawah.textContent = `Hadir ${summary.H} (${persenHadir}%) • S ${summary.S} • I ${summary.I} • A ${summary.A}${liburPart}`;
+    }
 
-        const inkInfo = inkScoreMap[p.no] !== undefined ? ` • Tinta: ${inkScoreMap[p.no]}%` : '';
+    function renderList() {
+      const container = els.listAbsensi;
+      updateSummaryBar();
 
-        const btnClass = (kode, activeColor) =>
-          st === kode
-            ? `${activeColor} text-white font-bold shadow-sm`
-            : `bg-slate-100 text-slate-600 hover:bg-slate-200`;
+      if (absensiData.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-8 font-medium">Belum ada data peserta aktif.</p>`;
+        return;
+      }
+
+      const filtered = absensiData
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (filterStatus !== 'ALL' && item.status !== filterStatus) return false;
+          if (filterGrade !== 'ALL') {
+            if (getGrade(item.kelas) !== filterGrade) return false;
+          }
+          if (searchQuery) {
+            return normalizeText(item.nama).includes(searchQuery) || normalizeText(item.kelas).includes(searchQuery);
+          }
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#556b5f] text-center py-8 font-medium">Tidak ada peserta yang sesuai filter/pencarian.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }, visualIdx) => {
+        const st = item.status;
+        const badgeBaru = item.isNew
+          ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold ml-1.5 shrink-0">Baru</span>
+             ${!isDeleteMode ? `<button type="button" data-action="remove-new" data-index="${idx}" title="Batal tambah" aria-label="Batal tambah ${escapeHTML(item.nama)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-md font-bold ml-1">✕</button>` : ''}`
+          : '';
+
+        const badgeLiburRow = (!isDeleteMode && st === 'L')
+          ? `<span class="text-[10px] bg-[#666666] text-white px-2 py-0.5 rounded-md font-bold ml-1.5 shrink-0">LIBUR</span>`
+          : '';
+
+        const rightControlsHTML = isDeleteMode
+          ? `<button type="button" data-action="delete-member" data-index="${idx}"
+               aria-label="Hapus ${escapeHTML(item.nama)}"
+               class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 transition active:scale-95 flex items-center gap-1.5">
+               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+               </svg>
+               <span>Hapus</span>
+             </button>`
+          : ['H', 'S', 'I', 'A'].map(kode => {
+              const isActive = st === kode;
+              const cls = isActive ? `${STATUS_STYLES[kode]} scale-105` : INACTIVE_BTN_STYLE;
+              return `<button type="button" data-action="status" data-index="${idx}" data-status="${kode}" aria-pressed="${isActive}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs transition font-bold ${cls}">${kode}</button>`;
+            }).join('');
 
         return `
-          <div class="py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-slate-800 truncate">
-                <span class="text-slate-400 font-mono mr-1">${p.no}.</span>${p.nama}
-              </p>
-              <p class="text-[11px] text-slate-500">${p.kelas}${inkInfo}</p>
+          <div data-row-index="${idx}" class="row-item py-3 flex items-center justify-between gap-2.5 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <span class="text-[11px] font-mono text-[#708a7b] w-5 shrink-0">${visualIdx + 1}.</span>
+                <p class="text-xs sm:text-sm font-bold text-[#2c3e35] truncate">${escapeHTML(item.nama)}</p>
+                ${badgeLiburRow}
+                ${badgeBaru}
+              </div>
+              <p class="text-[11px] text-[#556b5f] pl-6 font-medium">${escapeHTML(item.kelas)}</p>
             </div>
-            <div class="flex gap-1 shrink-0">
-              <button onclick="ubahStatus(${p.no}, 'H')" class="w-8 h-8 rounded-lg text-xs transition ${btnClass('H', 'bg-emerald-600')}">H</button>
-              <button onclick="ubahStatus(${p.no}, 'A')" class="w-8 h-8 rounded-lg text-xs transition ${btnClass('A', 'bg-red-600')}">A</button>
-              <button onclick="ubahStatus(${p.no}, 'I')" class="w-8 h-8 rounded-lg text-xs transition ${btnClass('I', 'bg-amber-500')}">I</button>
-              <button onclick="ubahStatus(${p.no}, 'S')" class="w-8 h-8 rounded-lg text-xs transition ${btnClass('S', 'bg-cyan-600')}">S</button>
-            </div>
+            <div class="flex gap-1.5 shrink-0">${rightControlsHTML}</div>
           </div>
         `;
       }).join('');
-
-      document.getElementById('countH').textContent = `H: ${countH}`;
-      document.getElementById('countA').textContent = `A: ${countA}`;
-      document.getElementById('countIS').textContent = `I/S: ${countIS}`;
     }
 
-    function ubahStatus(noPeserta, statusBaru) {
-      statusMap[noPeserta] = statusBaru;
-      renderDaftarPeserta();
-    }
+    function ubahStatus(idx, kode) {
+      if (!Number.isInteger(idx) || !absensiData[idx] || !STATUS_STYLES[kode]) return;
+      if (absensiData[idx].status === kode) return;
 
-    // 5. Kirim Hasil Akhir ke Google Sheets via Apps Script (doPost)
-    async function kirimKeSpreadsheet() {
-      const bulan = document.getElementById('selectBulan').value;
-      const minggu = Number(document.getElementById('selectMinggu').value);
+      const wasAllLibur = isSemuaLibur();
+      absensiData[idx].status = kode;
+      tandaiPerubahan();
 
-      if (!bulan || !minggu) {
-        showToast('Pilih Bulan dan Minggu terlebih dahulu.');
+      if (wasAllLibur) {
+        renderList();
         return;
       }
 
-      const payload = {
-        token: API_TOKEN,
-        bulan: bulan,
-        minggu: minggu,
-        absensi: pesertaAktif.map(p => ({
-          no: p.no,
-          status: statusMap[p.no] || 'A'
-        }))
-      };
+      const rowEl = els.listAbsensi.querySelector(`[data-row-index="${idx}"]`);
+      if (rowEl) {
+        rowEl.querySelectorAll('[data-action="status"]').forEach(btn => {
+          const btnKode = btn.dataset.status;
+          const isActive = btnKode === kode;
+          btn.setAttribute('aria-pressed', String(isActive));
+          btn.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs transition font-bold ${isActive ? `${STATUS_STYLES[btnKode]} scale-105` : INACTIVE_BTN_STYLE}`;
+        });
+      }
+      updateSummaryBar();
+    }
 
-      const btn = document.getElementById('btnKirim');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+    function setSemuaStatus(kode) {
+      if (!STATUS_STYLES[kode] || absensiData.length === 0) return;
+      const snapshot = absensiData.map(item => ({ ...item }));
+
+      absensiData.forEach(item => { item.status = kode; });
+      tandaiPerubahan();
+      renderList();
+
+      const labelStatus = kode === 'L'
+        ? 'LIBUR (Semua anggota aktif otomatis ditandai libur)'
+        : `Semua status diubah menjadi ${kode}`;
+
+      showToast(labelStatus, {
+        duration: 5000,
+        actionLabel: 'Urungkan',
+        onAction: () => {
+          absensiData = snapshot;
+          tandaiPerubahan();
+          renderList();
+          showToast('Perubahan status dikembalikan.');
+        }
+      });
+    }
+
+    function tambahPesertaBaru(bypassDuplicate = false) {
+      const nama = sanitizeSheetText(els.inputNamaBaru.value);
+      const kelas = els.inputKelasBaru.value;
+
+      if (!nama) {
+        showToast('Masukkan nama peserta terlebih dahulu!');
+        els.inputNamaBaru.focus();
+        return;
+      }
+
+      const duplicateMatch = cekNamaDouble(nama);
+      if (duplicateMatch && !bypassDuplicate) {
+        showToast('Nama sudah ada. Klik "Tetap Tambah" jika orang berbeda.');
+        return;
+      }
+
+      absensiData.unshift({
+        rowIndex: null,
+        nama,
+        kelas,
+        status: isSemuaLibur() ? 'L' : 'H',
+        isNew: true
+      });
+
+      tandaiPerubahan();
+      els.inputNamaBaru.value = '';
+      els.warningDouble.classList.add('hidden');
+      renderList();
+      showToast(`Berhasil menambahkan ${nama} (${kelas}).`);
+    }
+
+    function hapusPesertaBaru(idx) {
+      const target = absensiData[idx];
+      if (!target || !target.isNew) return;
+      absensiData.splice(idx, 1);
+      cekNamaDouble(els.inputNamaBaru.value);
+      tandaiPerubahan();
+      renderList();
+      showToast(`Peserta baru "${target.nama}" dibatalkan.`);
+    }
+
+    // Modal & Eksekusi Hapus Permanen dari Google Sheets
+    function bukaModalHapus(idx) {
+      const target = absensiData[idx];
+      if (!target || target.isNew) return;
+      pendingDeleteIdx = idx;
+      els.modalHapusNama.textContent = target.nama;
+      els.modalHapusKelas.textContent = `Kelas ${target.kelas} • Baris #${target.rowIndex}`;
+      els.modalHapus.classList.remove('hidden');
+      els.modalHapus.classList.add('flex');
+    }
+
+    function tutupModalHapus() {
+      pendingDeleteIdx = null;
+      els.modalHapus.classList.add('hidden');
+      els.modalHapus.classList.remove('flex');
+    }
+
+    async function eksekusiHapusAnggota() {
+      if (isDeleting || pendingDeleteIdx === null) return;
+      const target = absensiData[pendingDeleteIdx];
+      if (!target) {
+        tutupModalHapus();
+        return;
+      }
+
+      const deletedRowIndex = target.rowIndex;
+      const deletedIdx = pendingDeleteIdx;
+
+      isDeleting = true;
+      els.btnConfirmHapus.disabled = true;
+      els.btnCancelHapus.disabled = true;
+      els.btnConfirmHapusText.textContent = 'Menghapus...';
 
       try {
-        // Menggunakan text/plain agar terhindar dari blokir CORS preflight Apps Script
-        const response = await fetch(API_URL, {
+        const response = await fetchWithTimeout(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token: API_TOKEN,
+            action: 'deletePeserta',
+            rowIndex: target.rowIndex,
+            nama: target.nama
+          })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'Gagal menghapus anggota.');
+        }
+
+        absensiData.splice(deletedIdx, 1);
+        if (typeof deletedRowIndex === 'number') {
+          absensiData.forEach(item => {
+            if (!item.isNew && typeof item.rowIndex === 'number' && item.rowIndex > deletedRowIndex) {
+              item.rowIndex -= 1;
+            }
+          });
+        }
+        simpanDraft();
+
+        tutupModalHapus();
+        showToast(result.message || `Berhasil menghapus ${target.nama}.`, 4500);
+        await muatDataAwal(true);
+      } catch (err) {
+        showToast('Gagal hapus: ' + err.message, 5000);
+      } finally {
+        isDeleting = false;
+        els.btnConfirmHapus.disabled = false;
+        els.btnCancelHapus.disabled = false;
+        els.btnConfirmHapusText.textContent = 'Ya, Hapus Permanen';
+      }
+    }
+
+    function tandaiPerubahan() {
+      hasUnsavedChanges = true;
+      updateDraftIndicator();
+      simpanDraft();
+    }
+
+    function bukaModalKonfirmasi() {
+      const bulan = els.selectBulan.value;
+      const minggu = Number(els.selectMinggu.value);
+      if (!bulan || !minggu || absensiData.length === 0) {
+        showToast('Pilih jadwal dan pastikan ada peserta terlebih dahulu.');
+        return;
+      }
+
+      const allLibur = isSemuaLibur();
+      const summary = { H: 0, S: 0, I: 0, A: 0, L: 0 };
+      const catatan = [];
+
+      absensiData.forEach(item => {
+        if (summary[item.status] !== undefined) summary[item.status]++;
+        if (!allLibur && (item.status !== 'H' || item.isNew)) {
+          const labelSt = item.status === 'L' ? 'LIBUR' : item.status;
+          const tag = item.isNew ? `Baru • ${labelSt}` : labelSt;
+          catatan.push(`<div>• <strong>${escapeHTML(item.nama)}</strong> (${escapeHTML(item.kelas)}) — <span class="font-bold">${tag}</span></div>`);
+        } else if (allLibur && item.isNew) {
+          catatan.push(`<div>• <strong>${escapeHTML(item.nama)}</strong> (${escapeHTML(item.kelas)}) — <span class="font-bold">Anggota Baru</span></div>`);
+        }
+      });
+
+      els.modalTitle.textContent = allLibur ? 'Kirim Status Libur ke Sheets?' : 'Kirim Data Absensi?';
+      els.modalTargetText.textContent = els.labelTargetKirim.textContent;
+      els.modalTotalText.textContent = `${absensiData.length} anggota`;
+
+      els.modalStatsGrid.classList.toggle('hidden', allLibur);
+      els.modalLiburInfo.classList.toggle('hidden', !allLibur);
+
+      els.modalH.textContent = summary.H;
+      els.modalS.textContent = summary.S;
+      els.modalI.textContent = summary.I;
+      els.modalA.textContent = summary.A;
+
+      if (catatan.length > 0) {
+        els.modalCatatanList.innerHTML = `<div class="font-bold text-[#2c3e35] mb-1">Catatan Khusus (${catatan.length}):</div>` + catatan.join('');
+        els.modalCatatanList.classList.remove('hidden');
+      } else {
+        els.modalCatatanList.classList.add('hidden');
+      }
+
+      els.modalKonfirmasi.classList.remove('hidden');
+      els.modalKonfirmasi.classList.add('flex');
+    }
+
+    function tutupModalKonfirmasi() {
+      els.modalKonfirmasi.classList.add('hidden');
+      els.modalKonfirmasi.classList.remove('flex');
+    }
+
+    async function kirimKeSpreadsheet() {
+      if (isSubmitting) return;
+      const bulan = els.selectBulan.value;
+      const minggu = Number(els.selectMinggu.value);
+
+      if (!bulan || !minggu || absensiData.length === 0) {
+        showToast('Pilih jadwal dan pastikan ada peserta terlebih dahulu.');
+        return;
+      }
+
+      const allLibur = isSemuaLibur();
+      const uniqueExisting = new Map();
+      absensiData.forEach(r => {
+        if (!r.isNew && r.rowIndex !== null && !uniqueExisting.has(r.rowIndex)) {
+          uniqueExisting.set(r.rowIndex, { rowIndex: r.rowIndex, nama: r.nama, status: r.status });
+        }
+      });
+
+      const pesertaBaru = absensiData
+        .filter(r => r.isNew && r.nama.trim() !== '')
+        .map(r => ({ nama: sanitizeSheetText(r.nama), kelas: r.kelas, status: r.status }));
+
+      const payload = {
+        token: API_TOKEN,
+        bulan,
+        minggu,
+        isLibur: allLibur,
+        absensi: Array.from(uniqueExisting.values()),
+        pesertaBaru
+      };
+
+      isSubmitting = true;
+      els.btnKirim.disabled = true;
+      els.btnKirimText.textContent = 'Mengirim...';
+      els.btnKirimIcon.classList.add('hidden');
+      els.labelStatusBawah.textContent = allLibur ? 'Menyimpan status libur ke Sheets...' : 'Menyimpan data ke Sheets...';
+
+      try {
+        const response = await fetchWithTimeout(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
 
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
+
         if (result.status === 'success') {
+          hapusDraft(bulan, minggu);
+          hasUnsavedChanges = false;
+          updateDraftIndicator();
+          absensiData = absensiData.filter(item => !item.isNew);
           showToast(result.message, 5000);
+          await muatDataAwal(true);
         } else {
           throw new Error(result.message || 'Gagal menyimpan data.');
         }
       } catch (err) {
         showToast('Gagal kirim: ' + err.message, 5000);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan ke Spreadsheet';
+        isSubmitting = false;
+        els.btnKirim.disabled = false;
+        els.btnKirimIcon.classList.remove('hidden');
+        updateSummaryBar();
       }
+    }
+
+    function simpanDraft() {
+      const bulan = els.selectBulan.value;
+      const minggu = Number(els.selectMinggu.value);
+      if (!bulan || !minggu) return;
+
+      const statuses = {};
+      const newMembers = [];
+      absensiData.forEach(item => {
+        if (item.isNew) {
+          newMembers.push({ nama: item.nama, kelas: item.kelas, status: item.status });
+        } else if (item.rowIndex !== null && item.status !== 'H') {
+          statuses[item.rowIndex] = item.status;
+        }
+      });
+
+      const hasChanges = Object.keys(statuses).length > 0 || newMembers.length > 0;
+      const key = `${DRAFT_PREFIX}${bulan}_${minggu}`;
+      try {
+        if (hasChanges) {
+          localStorage.setItem(key, JSON.stringify({ statuses, newMembers, updatedAt: Date.now() }));
+        } else {
+          localStorage.removeItem(key);
+        }
+      } catch {}
+    }
+
+    function muatDraft(bulan, minggu) {
+      if (!bulan || !minggu) return null;
+      try {
+        const raw = localStorage.getItem(`${DRAFT_PREFIX}${bulan}_${minggu}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function hapusDraft(bulan, minggu) {
+      if (!bulan || !minggu) return;
+      try {
+        localStorage.removeItem(`${DRAFT_PREFIX}${bulan}_${minggu}`);
+      } catch {}
+    }
+
+    function bacaCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_DB_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const data = parsed.data || parsed;
+        if (!data || data.status !== 'success') return null;
+        const savedAt = Number(parsed.savedAt || 0);
+        return { data, stale: savedAt > 0 && Date.now() - savedAt > CACHE_TTL };
+      } catch {
+        localStorage.removeItem(CACHE_DB_KEY);
+        return null;
+      }
+    }
+
+    function simpanCache(data) {
+      try {
+        localStorage.setItem(CACHE_DB_KEY, JSON.stringify({ savedAt: Date.now(), data }));
+      } catch {}
+    }
+
+    async function fetchWithTimeout(url, options = {}) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (error) {
+        if (error.name === 'AbortError') throw new Error('Request timeout');
+        throw error;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function normalizeText(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+    }
+
+    function sanitizeSheetText(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').replace(/^[=+\-@]+/, '');
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
     }
   </script>
 </body>
